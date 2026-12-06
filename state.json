@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "last_run": "2026-12-06T08:08:04.613012-08:00",
+  "last_run": "2026-12-06T08:11:16.030417-08:00",
   "seen_ids": [
     "fr:2026-20955",
     "fr:2026-23924",
@@ -178,6 +178,25 @@
       },
       "category": "СМИ и профессиональные комментарии",
       "sha256": "0ea3df6dc3472c9fe8aa981945141207a941bdd258bd955267ac30c16ad75f64"
+    },
+    "https://clearinghouse.net/case/48341": {
+      "title": "Открытая копия материалов дела 1:26-cv-13038",
+      "signals": {
+        "TPS Ukraine": [
+          "oyment authorization documents for TPS holders from El Salvador, Ukraine, and Sudan whose TPS-based employment authorization applications were still pending through Septemb",
+          "ng through September 9, 2026 (El Salvador) and October 19, 2026 (Ukraine and Sudan). In addition, on September 3, 2026, USCIS stated that it would similarly extend TPS-base",
+          "oyment authorization documents for TPS holders from El Salvador, Ukraine, and Sudan who were issued one-year EADs that expired before September 9, 2026 (El Salvador) and Oc",
+          "red before September 9, 2026 (El Salvador) and October 19, 2026 (Ukraine and Sudan). Accordingly, the First Circuit dismissed the appeal on November 9, 2026. On November 20"
+        ],
+        "EAD A12/C19": [
+          "shortening automatic 540-day Employment Authorization Document (EAD) extensions to one year effective July 22, 2025, and silently eliminating the longstanding regulato",
+          "g regulatory requirement that USCIS process initial asylum-based EAD applications within 30 days. Plaintiffs alleged that all four policies were issued without required",
+          "r challenged policies, an order preserving the 540-day automatic EAD extensions for TPS holders who applied before July 4, 2025, and attorneys' fees and costs. On July",
+          "ortions of the policies, including 1) retroactive application of EAD expiration deadlines so any EAD previously extended maintained its prior expiration date; 2) reject"
+        ]
+      },
+      "category": "Поисковые находки — требуется сверка",
+      "sha256": "107d87a410d1fab4ea1f6e7669b6d78ae7392ff735b41dddac76fb3599e7d3ea"
     }
   }
 }
