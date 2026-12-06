@@ -261,5 +261,34 @@ class Tests(unittest.TestCase):
         self.assertTrue(doc['relevant'])
         self.assertFalse(doc['ukraine_context'])
 
+    def test_backup_runs_only_when_needed(self):
+        now = m.datetime.fromisoformat('2026-12-06T12:45:00-08:00')
+        state = dict(last_run='2026-12-06T12:34:00-08:00', last_core_ok=True)
+        self.assertFalse(m.scan_due(now, state))
+        self.assertTrue(m.scan_due(now, dict(state, last_core_ok=False)))
+        self.assertTrue(m.scan_due(now, dict(state, last_run='2026-12-06T12:32:00-08:00')))
+        self.assertTrue(m.scan_due(now, {}))
+        self.assertTrue(m.scan_due(now + m.timedelta(hours=6), state))
+
+    def test_schedule_handles_both_clock_changes_and_midnight(self):
+        for now, last in [('2027-03-14T06:45:00-07:00', '2027-03-14T13:34:00+00:00'),
+                          ('2027-11-07T06:45:00-08:00', '2027-11-07T14:34:00+00:00'),
+                          ('2027-01-01T00:10:00-08:00', '2026-12-31T18:40:00-08:00')]:
+            self.assertFalse(m.scan_due(m.datetime.fromisoformat(now), dict(last_run=last, last_core_ok=True)))
+
+    def test_nonimmigration_incidental_abstract_is_ignored(self):
+        entry = dict(title='Commercial Driver License', abstract='Ukraine temporary protected status',
+                     agencies=[dict(name='Transportation Department')], document_number='2026-11111')
+        with patch('monitor.request', return_value=(m.json.dumps(dict(results=[entry])).encode(), 'OK', m.FR)):
+            self.assertEqual(federal_register('Ukraine', '2026-01-01').records, [])
+
+    def test_court_pdf_is_queued_for_reading(self):
+        url = m.GPO + '/app/details/USCOURTS-mad-1_26-cv-13038/context'
+        pdf = m.GPO + '/content/pkg/USCOURTS-mad-1_26-cv-13038/pdf/USCOURTS-mad-1_26-cv-13038-1.pdf'
+        page = ('<main>' + 'Court docket entries ' * 7 + f'<a href="{pdf}">PDF</a></main>').encode()
+        with patch('monitor.request', return_value=(page, 'OK', url)):
+            check = official_page('Федеральные суды', 'Court', (url,))
+        self.assertIn(pdf, [item['url'] for item in check.documents])
+
 if __name__ == '__main__':
     unittest.main()

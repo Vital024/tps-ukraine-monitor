@@ -55,7 +55,7 @@ TARGET_DATE = re.compile(
 )
 DOCUMENT = re.compile(r'\b20\d\d-\d{5}\b')
 GENERIC_LINK = re.compile(r'\b(?:read more|learn more|view|download|notice|document|guidance|pdf)\b', re.I)
-IMMIGRATION_AGENCY = re.compile(r'citizenship and immigration services|homeland security department', re.I)
+IMMIGRATION_AGENCY = re.compile(r'citizenship and immigration services|homeland security department|department of homeland security', re.I)
 OFFICIAL_DOMAINS = (
     'uscis.gov', 'dhs.gov', 'e-verify.gov', 'federalregister.gov', 'govinfo.gov',
     'archives.gov', 'uscourts.gov', 'supremecourt.gov',
@@ -543,6 +543,10 @@ def official_page(group, name, urls):
             item = finding(title, destination, '', name + ' — ссылка со страницы', category)
             if item:
                 probe.records.append(item)
+                if court_document and urlsplit(destination).path.lower().endswith('.pdf'):
+                    candidate = document_candidate(item, 1, topical=True)
+                    if candidate:
+                        probe.documents.append(candidate)
         probe.add(url, f'{status}; извлечено {len(body)} символов', True)
         break
     return probe
@@ -589,7 +593,9 @@ def sitemap(group, url, slot):
                     continue
                 item = finding(slug, loc, '', probe.name, PREVIEW if preview_url(loc) else OFFICIAL)
                 priority = 2 if topic else 3
-                if '/archive/' in '/' + path:
+                if 'archive' in path.lower() or 'archivo/' in path.lower():
+                    priority += 2
+                if 'parole' in slug.lower() and not PROTECTION.search(slug):
                     priority += 2
                 candidate = document_candidate(item, priority, topical=bool(topic))
                 candidate['modified'] = date_key((node.findtext('{*}lastmod') or '')[:10])
@@ -612,7 +618,7 @@ def federal_register(query, since):
     params = {'conditions[term]': query, 'conditions[publication_date][gte]': since,
               'per_page': 100, 'order': 'newest', 'fields[]': [
                   'title', 'abstract', 'document_number', 'html_url', 'raw_text_url', 'pdf_url',
-                  'publication_date',
+                  'publication_date', 'agencies',
               ]}
     url = FR + '/api/v1/documents.json?' + urlencode(params, doseq=True)
     data, status, _ = request(url)
@@ -625,9 +631,11 @@ def federal_register(query, since):
             for entry in entries:
                 title = entry.get('title') or ''
                 abstract = entry.get('abstract') or ''
+                immigration = bool(IMMIGRATION_AGENCY.search(str(entry.get('agencies') or '')))
+                abstract_match = ((COUNTRY.search(abstract) and PROTECTION.search(abstract))
+                                  or (CODE.search(abstract) and employer_rule(abstract)))
                 if not (relevant(title) or REGISTRY_TOPIC.search(title) or employer_rule(title)
-                        or (COUNTRY.search(abstract) and PROTECTION.search(abstract))
-                        or (CODE.search(abstract) and employer_rule(abstract))):
+                        or (immigration and abstract_match)):
                     continue
                 number = entry.get('document_number') or ''
                 item = finding(title, entry.get('html_url') or f'{FR}/d/{number}',
@@ -1017,7 +1025,9 @@ def select_documents(candidates, versions, limit, exclude):
             by_url[url]['modified'] = max(previous.get('modified', ''), candidate.get('modified', ''))
     # Within each priority, check the least recently attempted URLs first.
     selected = sorted(by_url.values(), key=lambda item: (
-        item['priority'], versions.get(document_identity(item['url']), {}).get('last_attempt', ''),
+        min(item['priority'], 1) if urlsplit(item['url']).hostname == 'www.federalregister.gov'
+        and DOCUMENT.search(item['url']) else item['priority'],
+        versions.get(document_identity(item['url']), {}).get('last_attempt', ''),
         not item['date_signal'], -int((item.get('modified') or '0').replace('-', '')), item['url'],
     ))
     # Reserve part of the budget so less prominent links also get a turn.
@@ -1219,6 +1229,8 @@ def render(result):
         for item in entries[:30]:
             marker = ' · **упомянуто 19 апреля 2027**' if item['date_signal'] else ''
             date = ' · ' + (date_key(item['published']) or md(item['published'])) if item['published'] else ''
+            if not COUNTRY.search(item['title']):
+                marker += ' · связь с Украиной требует сверки'
             lines.append(f'- [{md(item["title"])}](<{mdurl(item["url"])}>) · {md(item["source"])}{date}{marker}')
         if len(entries) > 30:
             lines.append(f'- Ещё {len(entries) - 30} записей в [истории запусков](HISTORY.jsonl).')
@@ -1231,6 +1243,10 @@ def render(result):
         date_label = f' · дата в реестре {date}' if date else ''
         lines.append(f'- [{md(item["title"])}](<{mdurl(item["url"])}>) · {item["category"]} · '
                      f'{item["kind"]} · {item["status"]}{date_label}.')
+        if 'archive' in item['url'].lower() or '/archivo/' in item['url'].lower():
+            lines.append('  - Архивная страница. Сверьте с действующими указаниями.')
+        if 'parole' in item['title'].lower() and not PROTECTION.search(item['title']):
+            lines.append('  - Материал о parole. Применимость к TPS нужно проверить отдельно.')
         if not item['ukraine_context']:
             lines.append('  - Связь с Украиной по соседним словам не установлена. Применимость нужно проверить.')
         lines += show_edits(item)
@@ -1283,6 +1299,31 @@ def render(result):
     lines += ['', 'Полнота зависит от доступа, индексации и открытости документов. '
               'Карточка поиска, предварительная публикация и сообщение СМИ имеют разный статус.', '']
     return '\n'.join(lines)
+
+def scan_due(now, state):
+    # Compare actual instants across the California daylight-saving transitions.
+    local = now.astimezone(TZ)
+    slot = local.replace(hour=(local.hour // 6) * 6, minute=33, second=0, microsecond=0)
+    if local < slot:
+        slot -= timedelta(hours=6)
+    try:
+        last = datetime.fromisoformat(state['last_run'])
+    except (KeyError, TypeError, ValueError):
+        return True
+    return not (state.get('last_core_ok') and last.tzinfo and
+                slot.timestamp() <= last.timestamp() <= now.timestamp())
+
+
+def schedule_gate():
+    due = (os.environ.get('GITHUB_EVENT_NAME') != 'schedule' or
+           scan_due(datetime.now(TZ), load_state(BASE / 'state.json')))
+    with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+        print('scan=' + str(due).lower(), file=output)
+    if not due:
+        message = 'За этот период уже получен отчёт с ответами основных каналов. Повторный поиск пропущен.'
+        print(message)
+        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+            print(message, file=summary)
 
 def run(directory=BASE):
     now = datetime.now(TZ)
@@ -1353,7 +1394,7 @@ def run(directory=BASE):
     with history_path.open('a', encoding='utf-8') as handle:
         handle.write(json.dumps(result, ensure_ascii=False, separators=(',', ':')) + '\n')
     save_atomic(state_path, json.dumps({
-        'schema_version': 6, 'pending_documents': queue, 'last_run': now.isoformat(),
+        'schema_version': 6, 'pending_documents': queue, 'last_core_ok': success, 'last_run': now.isoformat(),
         'seen_ids': sorted(seen | found.keys()), 'pages': pages, 'document_versions': versions,
     }, ensure_ascii=False, indent=2) + '\n')
     print('\n'.join(report.splitlines()[:9]))
