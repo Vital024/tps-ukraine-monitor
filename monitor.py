@@ -1,0 +1,668 @@
+#!/usr/bin/env python3
+"""Public-source monitoring for Ukraine TPS, EAD A12/C19 and Form I-9."""
+from __future__ import annotations
+
+import concurrent.futures as futures
+import hashlib
+import html
+import json
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from email.utils import parsedate_to_datetime
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
+from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
+
+BASE = Path(__file__).resolve().parent
+TZ = ZoneInfo('America/Los_Angeles')
+FR = 'https://www.federalregister.gov'
+GPO = 'https://www.govinfo.gov'
+USCIS = 'https://www.uscis.gov'
+TPS = USCIS + '/humanitarian/temporary-protected-status'
+I9 = USCIS + '/i-9-central'
+HANDBOOK = I9 + '/form-i-9-resources/handbook-for-employers-m-274/50-automatic-extensions-of-employment-authorization-andor-employment-authorization-documents-eads-in'
+BULLETINS = 'https://content.govdelivery.com/accounts/'
+E_VERIFY_BULLETIN = BULLETINS + 'USDHSCISEVERIFY/bulletins/42855b0'
+PI_ARCHIVES = 'https://www.archives.gov/federal-register/public-inspection'
+MAX_BYTES = 18_000_000
+HEADERS = {'User-Agent': 'Ukraine-TPS-Public-Monitor/1.0', 'Accept': '*/*'}
+
+COUNTRY = re.compile(r'\bukrain\w*\b', re.I)
+TOPIC = re.compile(r'\b(?:TPS|Temporary Protected Status|A[-– ]?12|C[-– ]?19|EADs?|(?:employment|work) authori[sz]ation|(?:Form )?I[-– ]?9)\b', re.I)
+REGISTRY_TOPIC = re.compile(r'Temporary Protected Status|employment authori[sz]ation|Employment Eligibility Verification|Form I[- ]?9', re.I)
+TARGET_DATE = re.compile(r'\b(?:(?:Apr\.?|April)\s+19,?\s+2027|19\s+April\s+2027|2027-04-19|0?4/19/2027)\b', re.I)
+DOCUMENT = re.compile(r'\b20\d\d-\d{5}\b')
+
+OFFICIAL = 'Официальные документы и сообщения'
+PREVIEW = 'Public Inspection — документы до публикации'
+SECONDARY = 'СМИ и профессиональные комментарии'
+SEARCH = 'Поисковые находки — требуется сверка'
+
+GROUPS = ('USCIS', 'DHS', 'Federal Register', 'Public Inspection', 'E-Verify',
+          'I-9 Central', 'Федеральные суды', 'Reuters', 'AP', 'AILA', 'Веб-поиск')
+QUERY_TERMS = (
+    ('Веб-поиск', '"Ukraine" "temporary protected status"'),
+    ('Веб-поиск', '"Ukraine" "TPS" "April 19" "2027"'),
+    ('USCIS', 'site:uscis.gov Ukraine "temporary protected status"'),
+    ('DHS', 'site:dhs.gov Ukraine "temporary protected status"'),
+    ('Federal Register', 'site:federalregister.gov Ukraine "temporary protected status"'),
+    ('Public Inspection', 'site:public-inspection.federalregister.gov Ukraine "temporary protected status"'),
+    ('E-Verify', 'site:e-verify.gov Ukraine TPS EAD'),
+    ('I-9 Central', '"Ukraine" "TPS" "Form I-9"'),
+    ('Федеральные суды', 'site:govinfo.gov Ukraine "temporary protected status" court'),
+    ('Федеральные суды', 'site:uscourts.gov Ukraine "temporary protected status" EAD'),
+    ('Федеральные суды', 'site:courtlistener.com "Venezuelan Association of Massachusetts" USCIS'),
+    ('Reuters', 'site:reuters.com Ukraine TPS "temporary protected status"'),
+    ('AP', 'site:apnews.com Ukraine TPS "temporary protected status"'),
+    ('AILA', 'site:aila.org Ukraine "temporary protected status"'),
+)
+
+# Each alternative has useful content about the same topic.
+PAGES = (
+    ('USCIS', 'USCIS — TPS Ukraine', (
+        TPS + '/TPS-Ukraine', TPS + '/temporary-protected-status-designated-country-ukraine',
+        TPS, E_VERIFY_BULLETIN)),
+    ('USCIS', 'USCIS — уведомления', (
+        USCIS + '/newsroom/alerts', BULLETINS + 'USDHSCIS/bulletins/3ccee0e')),
+    ('DHS', 'DHS — публикации', (
+        'https://www.dhs.gov/news', BULLETINS + 'USDHSCIS/bulletins/3ccee0e')),
+    ('E-Verify', 'E-Verify — новости', (
+        'https://www.e-verify.gov/news', E_VERIFY_BULLETIN)),
+    ('E-Verify', 'E-Verify — уведомление по Украине', (
+        E_VERIFY_BULLETIN, TPS + '/TPS-Ukraine')),
+    ('I-9 Central', 'I-9 Central — продления EAD для TPS, M-274 §5.3', (
+        HANDBOOK + '/53-automatic-ead-extensions-for-temporary-protected-status-tps-beneficiaries',
+        I9 + '/form-i-9-acceptable-documents/employment-authorization-extensions',
+        USCIS + '/working-in-the-united-states/information-for-employers-and-employees/automatic-employment-authorization-document-ead-extension',
+        E_VERIFY_BULLETIN)),
+    ('I-9 Central', 'I-9 Central — указания по Form I-9', (I9, HANDBOOK, E_VERIFY_BULLETIN)),
+    ('Федеральные суды', 'Федеральный суд Массачусетса — дело 1:26-cv-13038', (
+        GPO + '/app/details/USCOURTS-mad-1_26-cv-13038/USCOURTS-mad-1_26-cv-13038-1/context',
+        GPO + '/app/details/USCOURTS-mad-1_26-cv-13038/USCOURTS-mad-1_26-cv-13038-0')),
+    ('Reuters', 'Reuters — сообщение об Украине от 19 октября 2026', (
+        'https://www.reuters.com/legal/government/us-says-immigrants-ukraine-sudan-can-keep-protected-status-now-2026-10-19/',)),
+    ('AP', 'AP — сообщение об Украине от 19 октября 2026', (
+        'https://apnews.com/article/a8f78833c7578b898abb97a933c1fe17',)),
+    ('AILA', 'AILA — таблица TPS и parole', (
+        'https://www.aila.org/library/practice-alert-tps-and-parole-status-updates-chart',
+        'https://www.aila.org/recent-postings')),
+)
+BASELINE = (
+    ('TPS Ukraine — текущий статус и уведомления USCIS', TPS + '/TPS-Ukraine'),
+    ('EAD A12/C19 — уведомление E-Verify для отдельных заявителей', E_VERIFY_BULLETIN),
+    ('Form I-9 — руководство работодателя M-274, раздел 5.3',
+     HANDBOOK + '/53-automatic-ead-extensions-for-temporary-protected-status-tps-beneficiaries'),
+    ('90 FR 5936 — опубликованное уведомление о продлении TPS Ukraine', GPO + '/app/frtoc/2025-01-17'),
+)
+
+@dataclass
+class Probe:
+    group: str
+    name: str
+    attempts: list[dict] = field(default_factory=list)
+    records: list[dict] = field(default_factory=list)
+    pages: dict = field(default_factory=dict)
+
+    def add(self, url, status, ok):
+        self.attempts.append({'url': url, 'ok': ok, 'status': status})
+
+    @property
+    def coverage(self):
+        successes = sum(entry['ok'] for entry in self.attempts)
+        if not successes:
+            return 'недоступен'
+        if successes < len(self.attempts):
+            return 'частично'
+        return 'проверен'
+
+def request(url: str) -> tuple[bytes | None, str, str]:
+    try:
+        with urlopen(Request(url, headers=HEADERS), timeout=13) as response:
+            data = response.read(MAX_BYTES + 1)
+            if len(data) > MAX_BYTES:
+                return None, 'превышен лимит размера ответа', url
+            return data, f'HTTP {response.status}', response.geturl()
+    except HTTPError as err:
+        return None, f'HTTP {err.code}', url
+    except (URLError, OSError, ValueError, TimeoutError) as err:
+        return None, f'{type(err).__name__}: {str(err)[:160]}', url
+
+def plain(value: str) -> str:
+    return ' '.join(html.unescape(re.sub(r'<[^>]*>', ' ', value or '')).split())
+
+def normalize(url: str) -> str:
+    try:
+        parts = urlsplit(url.strip())
+        if parts.scheme not in ('http', 'https') or not parts.hostname or parts.username:
+            return ''
+        query = urlencode([(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
+                           if not k.lower().startswith('utm_')])
+        return urlunsplit((parts.scheme, parts.netloc.lower(), parts.path.rstrip('/') or '/', query, ''))
+    except ValueError:
+        return ''
+
+def md(value: object) -> str:
+    text = ' '.join(str(value).split())
+    safe = html.escape(text[:350], quote=False).replace('|', '\\|')
+    return re.sub(r'([\[\]`*_])', r'\\\1', safe)
+
+def mdurl(url: str) -> str:
+    return url.replace(' ', '%20').replace('<', '%3C').replace('>', '%3E')
+
+def relevant(value: str) -> bool:
+    return bool(COUNTRY.search(value) and TOPIC.search(value))
+
+def finding(title, link, date, origin, category=SEARCH, document_id=''):
+    url = normalize(link)
+    if not url:
+        return None
+    return {'title': plain(title)[:280], 'url': url, 'published': date or '',
+            'source': origin, 'category': category, 'id': document_id or url,
+            'date_signal': bool(TARGET_DATE.search(title or ''))}
+
+def feed_read(data, origin):
+    root = ET.fromstring(data)
+    if root.tag.rsplit('}', 1)[-1].lower() not in ('rss', 'feed', 'rdf'):
+        raise ValueError('ответ не является лентой RSS/Atom')
+    found = []
+    for node in root.iter():
+        if node.tag.rsplit('}', 1)[-1] not in ('item', 'entry'):
+            continue
+        values = {}
+        for child in node:
+            tag = child.tag.rsplit('}', 1)[-1]
+            if tag == 'link' and child.get('href'):
+                if child.get('rel', 'alternate') == 'alternate':
+                    values[tag] = child.get('href')
+            else:
+                values[tag] = ''.join(child.itertext())
+        title = values.get('title', '')
+        desc = plain(values.get('description', values.get('summary', '')))
+        link = values.get('link', '')
+        if not (relevant(title + ' ' + desc) and link):
+            continue
+        source = urlsplit(link).hostname or ''
+        publisher = values.get('source', '').lower()
+        media = source in ('reuters.com', 'www.reuters.com', 'apnews.com', 'www.apnews.com',
+                           'aila.org', 'www.aila.org') or publisher in (
+                               'reuters', 'ap news', 'associated press', 'aila',
+                               'american immigration lawyers association')
+        item = finding(title, link, values.get('pubDate', values.get('published', values.get('updated', ''))),
+                       origin, SECONDARY if media else SEARCH)
+        if item:
+            item['date_signal'] |= bool(TARGET_DATE.search(desc))
+            found.append(item)
+    return found
+
+def web_search(group, query, provider):
+    probe = Probe(group, f'{provider} — {query}')
+    if provider == 'Google News':
+        params = {'q': query + ' when:90d', 'hl': 'en-US', 'gl': 'US', 'ceid': 'US:en'}
+        url = 'https://news.google.com/rss/search?' + urlencode(params)
+    else:
+        url = 'https://www.bing.com/search?' + urlencode({'q': query, 'format': 'rss', 'setlang': 'en-US'})
+    data, status, _ = request(url)
+    if data is not None:
+        try:
+            probe.records = feed_read(data, provider)
+            probe.add(url, f'{status}; тематических результатов {len(probe.records)}', True)
+            return probe
+        except (ET.ParseError, ValueError) as err:
+            status = f'{status}; ошибка разбора ленты: {err}'
+    probe.add(url, status, False)
+    return probe
+
+class TextHTML(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.data_parts = []
+        self.main_parts = []
+        self.links = []
+        self.ignore = 0
+        self.main = 0
+        self.href = ''
+        self.label = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ('style', 'script', 'noscript', 'svg', 'template'):
+            self.ignore += 1
+        if tag == 'main':
+            self.main += 1
+        if tag == 'a':
+            self.href = dict(attrs).get('href') or ''
+            self.label = []
+
+    def handle_endtag(self, tag):
+        if tag in ('style', 'script', 'noscript', 'svg', 'template') and self.ignore:
+            self.ignore -= 1
+        if tag == 'main' and self.main:
+            self.main -= 1
+        if tag == 'a' and self.href:
+            self.links.append((self.href, ' '.join(self.label)))
+            self.href = ''
+
+    def handle_data(self, data):
+        if self.ignore or not data.strip():
+            return
+        self.data_parts.append(data)
+        if self.main:
+            self.main_parts.append(data)
+        if self.href:
+            self.label.append(data.strip())
+
+def parse_page(data):
+    parser = TextHTML()
+    parser.feed(data.decode('utf-8', errors='replace'))
+    body = ' '.join(' '.join(parser.main_parts or parser.data_parts).split())
+    if len(body) < 80 or re.search(
+            r'access denied|just a moment|verify (?:that )?you are (?:a )?human|request blocked',
+            body[:160], re.I):
+        raise ValueError('страница-заглушка или недостаточно текста')
+    return parser, body
+
+def focus(body):
+    signals = {}
+    terms = {
+        'TPS Ukraine': COUNTRY,
+        'EAD A12/C19': re.compile(r'\b(?:A[-– ]?12|C[-– ]?19|EADs?)\b', re.I),
+        'Form I-9': re.compile(r'\b(?:Form )?I[-– ]?9\b', re.I),
+        '19 апреля 2027': TARGET_DATE,
+    }
+    for label, pattern in terms.items():
+        matches = []
+        for result in pattern.finditer(body):
+            section = body[max(0, result.start() - 65):result.end() + 100].strip()
+            if section not in matches:
+                matches.append(section)
+            if len(matches) == 4:
+                break
+        if matches:
+            signals[label] = matches
+    return signals
+
+def official_page(group, name, urls):
+    probe = Probe(group, name)
+    is_media = group in ('Reuters', 'AP', 'AILA')
+    for url in urls:
+        data, status, final = request(url)
+        if data is None:
+            probe.add(url, status, False)
+            continue
+        try:
+            parser, body = parse_page(data)
+        except ValueError as err:
+            probe.add(url, f'{status}; {err}', False)
+            continue
+        if group == 'AILA' and re.search(r'member(?:s only| login)|log in to (?:view|access)', body[:800], re.I):
+            probe.add(url, f'{status}; доступна только открытая часть страницы AILA', False)
+            continue
+        signals = focus(body)
+        normalized = normalize(final)
+        if normalized == E_VERIFY_BULLETIN and url != urls[0]:
+            name += ' — резервное уведомление E-Verify от 3 сентября 2026'
+        probe.pages[normalized] = {'title': name, 'signals': signals, 'category': SECONDARY if is_media else OFFICIAL,
+                                   'sha256': hashlib.sha256(body.encode()).hexdigest()}
+        for link, title in parser.links:
+            destination = normalize(urljoin(final, link))
+            if not destination:
+                continue
+            court_document = group == 'Федеральные суды' and re.search(
+                r'/USCOURTS-mad-1_26-cv-13038-\d+(?:[./]|$)', destination
+            )
+            if not (relevant(title) or court_document):
+                continue
+            if court_document:
+                title = 'Дело 1:26-cv-13038 — ' + title
+            host = urlsplit(destination).hostname or ''
+            government = host.endswith('.gov') or host == 'content.govdelivery.com'
+            category = SECONDARY if is_media else (OFFICIAL if government else SEARCH)
+            item = finding(title, destination, '', name + ' — ссылка со страницы', category)
+            if item:
+                probe.records.append(item)
+        probe.add(url, f'{status}; извлечено {len(body)} символов', True)
+        break
+    return probe
+
+def federal_register(query, since):
+    probe = Probe('Federal Register', 'Federal Register — API — ' + query)
+    params = {'conditions[term]': query, 'conditions[publication_date][gte]': since,
+              'per_page': 100, 'order': 'newest'}
+    url = FR + '/api/v1/documents.json?' + urlencode(params)
+    data, status, _ = request(url)
+    if data is not None:
+        try:
+            value = json.loads(data)
+            entries = value.get('results')
+            if not isinstance(entries, list):
+                raise ValueError('нет списка results')
+            for entry in entries:
+                title = entry.get('title') or ''
+                abstract = entry.get('abstract') or ''
+                if not relevant(title + ' ' + abstract) and not REGISTRY_TOPIC.search(title):
+                    continue
+                number = entry.get('document_number') or ''
+                item = finding(title, entry.get('html_url') or f'{FR}/d/{number}',
+                               entry.get('publication_date'), 'Federal Register', OFFICIAL,
+                               'fr:' + number if number else '')
+                if item:
+                    item['date_signal'] |= bool(TARGET_DATE.search(abstract))
+                    probe.records.append(item)
+            complete = not value.get('next_page_url')
+            probe.add(url, f'{status}; просмотрено {len(entries)}; совпадений {len(probe.records)}'
+                      + ('' if complete else '; выдача ограничена 100 записями'), complete)
+            return probe
+        except (ValueError, AttributeError, TypeError) as err:
+            status = f'{status}; ошибка разбора API: {err}'
+    probe.add(url, status, False)
+    return probe
+
+def public_inspection():
+    probe = Probe('Public Inspection', 'Public Inspection — предварительные документы')
+    url = FR + '/api/v1/public-inspection-documents/current.json'
+    data, status, _ = request(url)
+    if data is not None:
+        try:
+            value = json.loads(data)
+            entries = value if isinstance(value, list) else next(
+                (value[key] for key in ('results', 'documents') if key in value), None)
+            if not isinstance(entries, list):
+                raise ValueError('неизвестная схема списка')
+            for entry in entries:
+                title = entry.get('title') or ''
+                if not (relevant(title) or REGISTRY_TOPIC.search(title)):
+                    continue
+                number = entry.get('document_number') or ''
+                link = entry.get('pdf_url') or entry.get('html_url') or (
+                    f'https://public-inspection.federalregister.gov/{number}.pdf' if number else '')
+                item = finding(title, link, entry.get('filing_date'), 'Public Inspection',
+                               PREVIEW, 'preview:' + number if number else '')
+                if item:
+                    probe.records.append(item)
+            probe.add(url, f'{status}; просмотрено {len(entries)}; совпадений {len(probe.records)}', True)
+            return probe
+        except (ValueError, TypeError, AttributeError) as err:
+            status = f'{status}; ошибка разбора API: {err}'
+    probe.add(url, status, False)
+    for alternate in (FR + '/public-inspection/current', PI_ARCHIVES):
+        data, status, final = request(alternate)
+        if data is None:
+            probe.add(alternate, status, False)
+            continue
+        try:
+            parser, body = parse_page(data)
+        except ValueError as err:
+            probe.add(alternate, f'{status}; {err}', False)
+            continue
+        count = 0
+        for link, title in parser.links:
+            destination = normalize(urljoin(final, link))
+            if not destination:
+                continue
+            number = DOCUMENT.search(destination)
+            if not number:
+                continue
+            count += 1
+            if not (relevant(title) or REGISTRY_TOPIC.search(title)):
+                continue
+            item = finding(title, destination, '', 'Public Inspection', PREVIEW, 'preview:' + number[0])
+            if item:
+                probe.records.append(item)
+        detail = f'извлечено {count} ссылок на документы' if count else 'доступна только справочная страница; список не подтверждён'
+        probe.add(alternate, f'{status}; {detail}', bool(count))
+        if count:
+            break
+    return probe
+
+def govinfo_register(today):
+    probe = Probe('Federal Register', 'GovInfo / GPO — резервный поиск по выпускам Federal Register')
+    cutoff = today - timedelta(days=14)
+    months = sorted({cutoff.strftime('%Y/%m'), today.strftime('%Y/%m')})
+    issues = {}
+    for month in months:
+        url = GPO + '/bulkdata/xml/FR/' + month
+        data, status, final = request(url)
+        if data is None:
+            probe.add(url, status, False)
+            continue
+        try:
+            parser, _ = parse_page(data)
+        except ValueError as err:
+            probe.add(url, f'{status}; {err}', False)
+            continue
+        listed = 0
+        for link, _ in parser.links:
+            match = re.search(r'FR-(\d{4}-\d{2}-\d{2})\.xml$', link)
+            if match:
+                listed += 1
+                if cutoff.isoformat() <= match[1] <= today.isoformat():
+                    issues[match[1]] = urljoin(final, link)
+        probe.add(url, f'{status}; выпусков в указателе {listed}', bool(listed))
+    for date, url in sorted(issues.items(), reverse=True):
+        data, status, _ = request(url)
+        if data is None:
+            probe.add(url, status, False)
+            continue
+        try:
+            root = ET.fromstring(data)
+        except ET.ParseError as err:
+            probe.add(url, f'{status}; недействительный XML: {err}', False)
+            continue
+        articles = [node for node in root.iter() if node.tag.rsplit('}', 1)[-1] in
+                    ('NOTICE', 'RULE', 'PRORULE', 'PRESDOCU')]
+        matches = 0
+        for article in articles:
+            headline = article.findtext('SUBJECT') or article.findtext('.//SUBJECT') or ''
+            if not (relevant(headline) or REGISTRY_TOPIC.search(headline)):
+                continue
+            text = ' '.join(article.itertext())
+            number = DOCUMENT.search(article.findtext('.//FRDOC') or '')
+            link = f'{GPO}/content/pkg/FR-{date}/html/{number[0]}.htm' if number else f'{GPO}/app/frtoc/{date}'
+            item = finding(headline, link, date, 'GovInfo / GPO — Federal Register', OFFICIAL,
+                           'fr:' + number[0] if number else '')
+            if item:
+                item['date_signal'] |= bool(TARGET_DATE.search(text))
+                probe.records.append(item)
+                matches += 1
+        probe.add(url, f'{status}; документов {len(articles)}, совпадений {matches}', bool(articles))
+    if not issues:
+        probe.add(GPO + '/bulkdata/FR', 'не получены XML-выпуски за последние 14 дней', False)
+    return probe
+
+def load_state(path):
+    try:
+        state = json.loads(path.read_text('utf-8'))
+    except FileNotFoundError:
+        return {}
+    if not isinstance(state, dict):
+        raise ValueError('state.json должен содержать объект')
+    return state
+
+def save_atomic(path, value):
+    temp = path.with_suffix(path.suffix + '.tmp')
+    temp.write_text(value, 'utf-8')
+    temp.replace(path)
+
+def date_key(value):
+    if not value:
+        return ''
+    try:
+        return datetime.fromisoformat(value.replace('Z', '+00:00')).date().isoformat()
+    except ValueError:
+        try:
+            return parsedate_to_datetime(value).date().isoformat()
+        except (TypeError, ValueError):
+            return ''
+
+def check_sources(now):
+    since = max('2026-09-01', (now.date() - timedelta(days=90)).isoformat())
+    jobs = [
+        ('Federal Register', 'Federal Register API', federal_register, (term, since))
+        for term in ('Ukraine temporary protected status', 'Ukraine employment authorization')
+    ]
+    jobs += [
+        ('Public Inspection', 'Public Inspection', public_inspection, ()),
+        ('Federal Register', 'GovInfo / GPO', govinfo_register, (now.date(),)),
+    ]
+    jobs += [(group, name, official_page, (group, name, urls)) for group, name, urls in PAGES]
+    jobs += [(group, f'{provider} — {query}', web_search, (group, query, provider))
+             for group, query in QUERY_TERMS for provider in ('Bing Web', 'Google News')]
+    checks = []
+    with futures.ThreadPoolExecutor(max_workers=12) as pool:
+        pending = {pool.submit(action, *args): (group, name) for group, name, action, args in jobs}
+        for future in futures.as_completed(pending):
+            group, name = pending[future]
+            try:
+                checks.append(future.result())
+            except Exception as err:
+                probe = Probe(group, name)
+                probe.add('', f'внутренняя ошибка: {type(err).__name__}: {err}', False)
+                checks.append(probe)
+    return sorted(checks, key=lambda probe: (GROUPS.index(probe.group), probe.name))
+
+def run_url():
+    run_id = os.environ.get('GITHUB_RUN_ID')
+    repository = os.environ.get('GITHUB_REPOSITORY')
+    if run_id and repository:
+        return f'https://github.com/{repository}/actions/runs/{run_id}'
+    return ''
+
+def render(result):
+    attempts = [item for check in result['checks'] for item in check['attempts']]
+    count_ok = sum(item['ok'] for item in attempts)
+    title = '# TPS Ukraine, EAD A12/C19 и Form I-9'
+    lines = [title, '', f'Калифорния · **{result["time_local"]}** · {result["status"]}',
+             f'Проверено **{count_ok} из {len(attempts)}** запросов.',
+             f'Новые записи **{len(result["findings"])}**. Изменённые страницы **{len(result["changes"])}**.', '']
+    if result['run_url']:
+        lines += [f'[Журнал GitHub Actions]({result["run_url"]})', '']
+    if result['baseline']:
+        lines += ['Первый запуск создаёт базу сравнения. Найденные публикации могли появиться раньше.', '']
+    lines += ['## Что отслеживается',
+              '- **TPS Ukraine.** Решение о продлении или прекращении и дата действия статуса.',
+              '- **EAD A12/C19.** Какие карточки или уведомления подпадают под продление и до какой даты.',
+              '- **Form I-9 и E-Verify.** Что говорит руководство работодателя о заполнении и повторной проверке.',
+              '- **19 апреля 2027 года.** Совпадение даты в тексте выделяется для проверки. '
+              'Для TPS, срока карточки EAD и поля Form I-9 нужны отдельные основания.', '']
+    for category in (OFFICIAL, PREVIEW, SECONDARY, SEARCH):
+        entries = [item for item in result['findings'] if item['category'] == category]
+        lines += ['## ' + category, '']
+        for item in entries[:30]:
+            marker = ' · **упомянуто 19 апреля 2027**' if item['date_signal'] else ''
+            date = ' · ' + (date_key(item['published']) or md(item['published'])) if item['published'] else ''
+            lines.append(f'- [{md(item["title"])}](<{mdurl(item["url"])}>) · {md(item["source"])}{date}{marker}')
+        if len(entries) > 30:
+            lines.append(f'- Ещё {len(entries) - 30} записей в [истории запусков](HISTORY.jsonl).')
+        if not entries:
+            lines.append('Новых записей по доступным каналам не найдено.')
+        lines.append('')
+    lines += ['## Изменения на отслеживаемых страницах', '']
+    if not result['changes']:
+        lines.append('Изменений среди полученных страниц с предыдущей версией не обнаружено.')
+    for item in result['changes']:
+        lines.append(f'- [{md(item["title"])}](<{mdurl(item["url"])}>) · {item["category"]}')
+        updated = item['changed_signals']
+        if updated:
+            lines.append('  - Изменились фрагменты по темам ' + ', '.join(updated) + '.')
+        else:
+            lines.append('  - Изменился текст за пределами отслеживаемых фрагментов.')
+    lines += ['', '## Фрагменты по ключевым темам', '']
+    for item in result['focus_pages']:
+        lines.append(f'- [{md(item["title"])}](<{mdurl(item["url"])}>) · {item["category"]}')
+        for topic, excerpts in item['signals'].items():
+            lines.append(f'  - **{topic}.** {md(excerpts[0])}')
+    if not result['focus_pages']:
+        lines.append('Ключевые фрагменты в доступных источниках не извлечены.')
+    lines += ['', '## Охват и ошибки доступа', '', '| Источник | Проверка | Результат |',
+              '|---|---|---|']
+    for check in result['checks']:
+        attempts = '<br>'.join(
+            (f'[запрос {index}](<{mdurl(item["url"])}>) · ' if item['url'] else '')
+            + md(item['status'])
+            for index, item in enumerate(check['attempts'], start=1))
+        lines.append(f'| {check["group"]} | {md(check["name"])} | {check["coverage"]} · {attempts} |')
+    lines += ['', '## Официальные ссылки для сверки', '']
+    lines += [f'- [{title}]({url})' for title, url in BASELINE]
+    lines += ['', 'Полнота зависит от доступа, индексации и открытости документов. '
+              'Карточка поиска, предварительная публикация и сообщение СМИ имеют разный статус.', '']
+    return '\n'.join(lines)
+
+def run(directory=BASE):
+    now = datetime.now(TZ)
+    state_path = directory / 'state.json'
+    history_path = directory / 'HISTORY.jsonl'
+    old = load_state(state_path)
+    seen = set(old.get('seen_ids', old.get('seen_urls', old.get('seen', []))))
+    old_pages = old.get('pages', {})
+    pages = dict(old_pages)
+    found = {}
+    changes = []
+    focus_pages = []
+    checks = check_sources(now)
+    for check in checks:
+        for item in check.records:
+            previous = found.get(item['id'])
+            if previous is None or (previous['category'] == SEARCH and item['category'] != SEARCH):
+                found[item['id']] = item
+            elif item['date_signal']:
+                previous['date_signal'] = True
+        for url, page in check.pages.items():
+            previous = old_pages.get(url)
+            if previous and previous['sha256'] != page['sha256']:
+                changed = [key for key in page['signals'].keys() | previous['signals'].keys()
+                           if page['signals'].get(key) != previous['signals'].get(key)]
+                changes.append({'url': url, 'title': page['title'], 'category': page['category'],
+                                'changed_signals': sorted(changed), 'before': previous['signals'],
+                                'after': page['signals']})
+            if page['signals'] and (
+                    '19 апреля 2027' in page['signals'] or check.name in (
+                        'USCIS — TPS Ukraine', 'E-Verify — уведомление по Украине',
+                        'I-9 Central — продления EAD для TPS, M-274 §5.3')):
+                focus_pages.append({'url': url, **page})
+            pages[url] = page
+    findings = sorted((item for key, item in found.items() if key not in seen and item['url'] not in seen),
+                      key=lambda item: (item['date_signal'], date_key(item['published']), item['title']),
+                      reverse=True)
+    direct_ok = any(probe.pages and probe.group in ('USCIS', 'DHS', 'E-Verify', 'I-9 Central')
+                    for probe in checks)
+    registry_ok = any(probe.group == 'Federal Register' and probe.coverage == 'проверен' for probe in checks)
+    search_ok = any(probe.name.startswith(('Google News', 'Bing Web')) and probe.coverage == 'проверен'
+                    for probe in checks)
+    success = direct_ok and registry_ok and search_ok
+    all_ok = all(probe.coverage == 'проверен' for probe in checks)
+    result = {
+        'time_local': now.strftime('%d.%m.%Y %H:%M:%S %Z'), 'timestamp': now.isoformat(),
+        'run_url': run_url(), 'baseline': not old.get('last_run'), 'findings': findings,
+        'status': 'все каналы ответили' if all_ok else (
+            'частичная проверка' if success else 'недоступен один или несколько основных каналов'),
+        'core': {'official_page': direct_ok, 'federal_register': registry_ok, 'web_search': search_ok},
+        'checks': [{'group': p.group, 'name': p.name, 'coverage': p.coverage, 'attempts': p.attempts}
+                   for p in checks],
+        'changes': changes, 'focus_pages': focus_pages,
+    }
+    report = render(result)
+    save_atomic(directory / 'LATEST_REPORT.md', report)
+    with history_path.open('a', encoding='utf-8') as handle:
+        handle.write(json.dumps(result, ensure_ascii=False, separators=(',', ':')) + '\n')
+    save_atomic(state_path, json.dumps({
+        'schema_version': 3, 'last_run': now.isoformat(),
+        'seen_ids': sorted(seen | found.keys()), 'pages': pages,
+    }, ensure_ascii=False, indent=2) + '\n')
+    print('\n'.join(report.splitlines()[:9]))
+    for probe in checks:
+        print(f'{probe.group} | {probe.name} | {probe.coverage} | '
+              + ' / '.join(item['status'] for item in probe.attempts))
+    summary = os.environ.get('GITHUB_STEP_SUMMARY')
+    if summary:
+        with open(summary, 'a', encoding='utf-8') as handle:
+            handle.write(report)
+    return 0 if success else 2
+
+if __name__ == '__main__':
+    raise SystemExit(run(Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else BASE))
