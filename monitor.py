@@ -8,6 +8,7 @@ import html
 import json
 import os
 import re
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
@@ -17,7 +18,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 from zoneinfo import ZoneInfo
 
 BASE = Path(__file__).resolve().parent
@@ -45,8 +46,20 @@ COURT_FEEDS = (
     'https://ecf.mad.uscourts.gov/cgi-bin/rss_outside_pub.pl',
     'https://ecf.mad.uscourts.gov/cgi-bin/rss_outside.pl',
 )
-TARGET_DATE = re.compile(r'\b(?:(?:Apr\.?|April)\s+19,?\s+2027|19\s+April\s+2027|2027-04-19|0?4/19/2027)\b', re.I)
+TARGET_DATE = re.compile(
+    r'\b(?:(?:Apr\.?|April)\s+19(?:th)?,?\s+2027|19\s+April\s+2027|2027-04-19|0?4/19/2027)\b',
+    re.I,
+)
 DOCUMENT = re.compile(r'\b20\d\d-\d{5}\b')
+GENERIC_LINK = re.compile(r'\b(?:read more|learn more|view|download|notice|document|guidance|pdf)\b', re.I)
+IMMIGRATION_AGENCY = re.compile(r'citizenship and immigration services|homeland security department', re.I)
+OFFICIAL_DOMAINS = (
+    'uscis.gov', 'dhs.gov', 'e-verify.gov', 'federalregister.gov', 'govinfo.gov',
+    'archives.gov', 'uscourts.gov', 'supremecourt.gov',
+)
+DOCUMENT_BUDGET = 24
+ATTACHMENT_BUDGET = 8
+PDF_PAGE_LIMIT = 80
 
 OFFICIAL = 'Официальные документы и сообщения'
 PREVIEW = 'Public Inspection — документы до публикации'
@@ -54,16 +67,20 @@ SECONDARY = 'СМИ и профессиональные комментарии'
 SEARCH = 'Поисковые находки — требуется сверка'
 
 GROUPS = ('USCIS', 'DHS', 'Federal Register', 'Public Inspection', 'E-Verify',
-          'I-9 Central', 'Федеральные суды', 'Reuters', 'AP', 'AILA', 'Веб-поиск')
+          'I-9 Central', 'Федеральные суды', 'Reuters', 'AP', 'AILA', 'Веб-поиск', 'Полные тексты')
 QUERY_TERMS = (
     ('Веб-поиск', '"Ukraine" "temporary protected status"'),
     ('Веб-поиск', '"Ukraine" "TPS" "April 19" "2027"'),
+    ('Веб-поиск', '"Ukrainian" "employment authorization" "automatic extension"'),
+    ('Веб-поиск', '"Ukraine" "reverification" "Form I-9"'),
     ('USCIS', 'site:uscis.gov Ukraine "temporary protected status"'),
+    ('USCIS', 'site:uscis.gov Ukraine "Form I-766" "A12"'),
     ('DHS', 'site:dhs.gov Ukraine "temporary protected status"'),
     ('Federal Register', 'site:federalregister.gov Ukraine "temporary protected status"'),
     ('Public Inspection', 'site:public-inspection.federalregister.gov Ukraine "temporary protected status"'),
     ('E-Verify', 'site:e-verify.gov Ukraine TPS EAD'),
     ('I-9 Central', '"Ukraine" "TPS" "Form I-9"'),
+    ('I-9 Central', 'site:uscis.gov/i-9-central "temporary protected status" "individual notice"'),
     ('Федеральные суды', 'site:govinfo.gov Ukraine "temporary protected status" court'),
     ('Федеральные суды', 'site:uscourts.gov Ukraine "temporary protected status" EAD'),
     ('Федеральные суды', 'site:courtlistener.com "Venezuelan Association of Massachusetts" USCIS'),
@@ -119,6 +136,7 @@ class Probe:
     attempts: list[dict] = field(default_factory=list)
     records: list[dict] = field(default_factory=list)
     pages: dict = field(default_factory=dict)
+    documents: list[dict] = field(default_factory=list)
 
     def add(self, url, status, ok):
         self.attempts.append({'url': url, 'ok': ok, 'status': status})
@@ -132,9 +150,21 @@ class Probe:
             return 'частично'
         return 'проверен'
 
-def request(url: str) -> tuple[bytes | None, str, str]:
+class OfficialRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not is_official_url(newurl):
+            raise ValueError('переадресация за пределы официальных источников')
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def request(url: str, *, official_only=False) -> tuple[bytes | None, str, str]:
     try:
-        with urlopen(Request(url, headers=HEADERS), timeout=13) as response:
+        opener = urlopen
+        if official_only:
+            if not is_official_url(url):
+                return None, 'адрес вне списка официальных источников', url
+            opener = build_opener(OfficialRedirect()).open
+        with opener(Request(url, headers=HEADERS), timeout=13) as response:
             data = response.read(MAX_BYTES + 1)
             if len(data) > MAX_BYTES:
                 return None, 'превышен лимит размера ответа', url
@@ -168,6 +198,27 @@ def mdurl(url: str) -> str:
 
 def relevant(value: str) -> bool:
     return bool(COUNTRY.search(value) and TOPIC.search(value))
+
+
+def is_official_url(url):
+    try:
+        parts = urlsplit(url)
+        host = parts.hostname or ''
+        allowed_port = parts.port in (443, None)
+    except ValueError:
+        return False
+    if parts.scheme != 'https' or parts.username or parts.password or not allowed_port:
+        return False
+    if host == 'content.govdelivery.com':
+        return parts.path.startswith(('/accounts/USDHSCIS/', '/accounts/USDHSCISEVERIFY/'))
+    return any(host == domain or host.endswith('.' + domain) for domain in OFFICIAL_DOMAINS)
+
+
+def document_candidate(item, priority, *, alternate='', topical=False):
+    if not item or not is_official_url(item['url']):
+        return None
+    return {**item, 'priority': priority, 'alternate': normalize(alternate), 'topical': topical}
+
 
 def finding(title, link, date, origin, category=SEARCH, document_id=''):
     url = normalize(link)
@@ -225,6 +276,11 @@ def web_search(group, query, provider):
     if data is not None:
         try:
             probe.records = feed_read(data, provider)
+            for item in probe.records:
+                if item['category'] == SEARCH and urlsplit(item['url']).path != '/':
+                    candidate = document_candidate(item, 3)
+                    if candidate:
+                        probe.documents.append(candidate)
             probe.add(url, f'{status}; тематических результатов {len(probe.records)}', True)
             return probe
         except (ET.ParseError, ValueError) as err:
@@ -238,10 +294,12 @@ class TextHTML(HTMLParser):
         self.data_parts = []
         self.main_parts = []
         self.links = []
+        self.main_links = []
         self.ignore = 0
         self.main = 0
         self.href = ''
         self.label = []
+        self.anchor_in_main = False
 
     def handle_starttag(self, tag, attrs):
         if tag in ('style', 'script', 'noscript', 'svg', 'template'):
@@ -251,6 +309,7 @@ class TextHTML(HTMLParser):
         if tag == 'a':
             self.href = dict(attrs).get('href') or ''
             self.label = []
+            self.anchor_in_main = bool(self.main)
 
     def handle_endtag(self, tag):
         if tag in ('style', 'script', 'noscript', 'svg', 'template') and self.ignore:
@@ -258,7 +317,10 @@ class TextHTML(HTMLParser):
         if tag == 'main' and self.main:
             self.main -= 1
         if tag == 'a' and self.href:
-            self.links.append((self.href, ' '.join(self.label)))
+            link = self.href, ' '.join(self.label)
+            self.links.append(link)
+            if self.anchor_in_main:
+                self.main_links.append(link)
             self.href = ''
 
     def handle_data(self, data):
@@ -300,6 +362,36 @@ def focus(body):
             signals[label] = matches
     return signals
 
+
+def page_document_links(parser, parent, *, topical=False, attachments_only=False):
+    candidates = []
+    links = parser.main_links or parser.links
+    for href, label in links:
+        url = normalize(urljoin(parent['url'], href))
+        if not url or url == parent['url'] or not is_official_url(url):
+            continue
+        path = urlsplit(url).path
+        if path == '/':
+            continue
+        pdf = path.lower().endswith('.pdf')
+        if attachments_only and not pdf:
+            continue
+        strong_topic = relevant(label + ' ' + path.replace('-', ' '))
+        generic = topical and (pdf or GENERIC_LINK.search(label))
+        if not (strong_topic or generic):
+            continue
+        # A PDF linked by a preliminary filing stays preliminary.
+        category = PREVIEW if (
+            parent['category'] == PREVIEW or urlsplit(url).hostname == 'public-inspection.federalregister.gov'
+        ) else OFFICIAL
+        item = finding(label or path.rsplit('/', 1)[-1], url, '',
+                       parent['title'] + ' — ссылка из текста', category)
+        candidate = document_candidate(item, 2 if strong_topic else 4, topical=strong_topic or topical)
+        if candidate:
+            candidates.append(candidate)
+    return candidates
+
+
 def official_page(group, name, urls):
     probe = Probe(group, name)
     is_media = group in ('Reuters', 'AP', 'AILA')
@@ -324,6 +416,15 @@ def official_page(group, name, urls):
             name += ' — резервное уведомление E-Verify от 3 сентября 2026'
         probe.pages[normalized] = {'title': name, 'signals': signals, 'category': page_category,
                                    'sha256': hashlib.sha256(body.encode()).hexdigest()}
+        if page_category == OFFICIAL:
+            topical = (
+                group in ('USCIS', 'E-Verify', 'I-9 Central')
+                and relevant(body[:4000])
+                and normalized not in (USCIS + '/newsroom/alerts', I9, TPS)
+            )
+            probe.documents.extend(page_document_links(
+                parser, {'url': normalized, 'title': name, 'category': OFFICIAL}, topical=topical
+            ))
         for link, title in parser.links:
             destination = normalize(urljoin(final, link))
             if not destination:
@@ -369,6 +470,11 @@ def federal_register(query, since):
                 if item:
                     item['date_signal'] |= bool(TARGET_DATE.search(abstract))
                     probe.records.append(item)
+                    candidate = document_candidate(
+                        item, 0, alternate=entry.get('pdf_url') or '', topical=relevant(title + ' ' + abstract)
+                    )
+                    if candidate:
+                        probe.documents.append(candidate)
             complete = not value.get('next_page_url')
             probe.add(url, f'{status}; просмотрено {len(entries)}; совпадений {len(probe.records)}'
                       + ('' if complete else '; выдача ограничена 100 записями'), complete)
@@ -391,16 +497,30 @@ def public_inspection():
                 raise ValueError('неизвестная схема списка')
             for entry in entries:
                 title = entry.get('title') or ''
-                if not (relevant(title) or REGISTRY_TOPIC.search(title)):
+                subject = ' '.join(str(entry.get(key) or '') for key in (
+                    'title', 'subject_1', 'subject_2', 'subject_3', 'toc_subject'
+                ))
+                title_matches = relevant(subject) or bool(REGISTRY_TOPIC.search(subject))
+                immigration_document = bool(IMMIGRATION_AGENCY.search(str(entry.get('agencies') or '')))
+                if not (title_matches or immigration_document):
                     continue
                 number = entry.get('document_number') or ''
                 link = entry.get('pdf_url') or entry.get('html_url') or (
                     f'https://public-inspection.federalregister.gov/{number}.pdf' if number else '')
-                item = finding(title, link, entry.get('filing_date'), 'Public Inspection',
+                item = finding(title or subject.strip(), link, entry.get('filed_at') or entry.get('filing_date'),
+                               'Public Inspection',
                                PREVIEW, 'preview:' + number if number else '')
                 if item:
-                    probe.records.append(item)
-            probe.add(url, f'{status}; просмотрено {len(entries)}; совпадений {len(probe.records)}', True)
+                    if title_matches:
+                        probe.records.append(item)
+                    candidate = document_candidate(
+                        item, 0 if title_matches else 1, alternate=entry.get('raw_text_url') or '',
+                        topical=relevant(subject),
+                    )
+                    if candidate:
+                        probe.documents.append(candidate)
+            probe.add(url, f'{status}; просмотрено {len(entries)}; совпадений {len(probe.records)}; '
+                      f'отобрано на чтение {len(probe.documents)}', True)
             return probe
         except (ValueError, TypeError, AttributeError) as err:
             status = f'{status}; ошибка разбора API: {err}'
@@ -429,6 +549,9 @@ def public_inspection():
             item = finding(title, destination, '', 'Public Inspection', PREVIEW, 'preview:' + number[0])
             if item:
                 probe.records.append(item)
+                candidate = document_candidate(item, 0, topical=relevant(title))
+                if candidate:
+                    probe.documents.append(candidate)
         detail = f'извлечено {count} ссылок на документы' if count else 'доступна только справочная страница; список не подтверждён'
         probe.add(alternate, f'{status}; {detail}', bool(count))
         if count:
@@ -497,6 +620,10 @@ def court_feed(url):
     if data is not None:
         try:
             probe.records = feed_read(data, 'Федеральный суд Массачусетса — карточка RSS', court=True)
+            for item in probe.records:
+                candidate = document_candidate(item, 1, topical=bool(COURT_CASE.search(item['title'])))
+                if candidate:
+                    probe.documents.append(candidate)
             probe.add(url, f'{status}; тематических записей {len(probe.records)}', True)
             return probe
         except (ET.ParseError, ValueError) as err:
@@ -529,6 +656,125 @@ def date_key(value):
             return parsedate_to_datetime(value).date().isoformat()
         except (TypeError, ValueError):
             return ''
+
+
+def extract_document(data, url):
+    if data.lstrip().startswith(b'%PDF-'):
+        try:
+            result = subprocess.run(
+                ['pdftotext', '-f', '1', '-l', str(PDF_PAGE_LIMIT), '-layout', '-enc', 'UTF-8', '-', '-'],
+                input=data, capture_output=True, timeout=12, check=True,
+            )
+        except FileNotFoundError as err:
+            raise ValueError('pdftotext недоступен') from err
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as err:
+            raise ValueError('извлечение текста PDF завершилось ошибкой') from err
+        body = ' '.join(result.stdout.decode('utf-8', errors='replace').split())
+        if len(body) < 40:
+            raise ValueError('в PDF мало извлекаемого текста, возможно это скан')
+        return None, body, 'PDF'
+    path = urlsplit(url).path.lower()
+    if path.endswith('.txt') and not data.lstrip().startswith(b'<'):
+        body = ' '.join(data.decode('utf-8', errors='replace').split())
+        if len(body) < 40:
+            raise ValueError('в текстовом файле мало данных')
+        return None, body, 'текст'
+    parser, body = parse_page(data)
+    return parser, body, 'HTML'
+
+
+def read_document(candidate):
+    probe = Probe('Полные тексты', candidate['title'])
+    urls = (candidate['url'],)
+    alternate = candidate['alternate']
+    if alternate and alternate != candidate['url'] and is_official_url(alternate):
+        urls += (alternate,)
+    for url in urls:
+        data, status, final = request(url, official_only=True)
+        if data is None:
+            probe.add(url, status, False)
+            continue
+        try:
+            parser, body, kind = extract_document(data, final)
+        except ValueError as err:
+            probe.add(url, f'{status}; {err}', False)
+            continue
+        about_topic = relevant(body) or (
+            candidate['priority'] == 0 and bool(REGISTRY_TOPIC.search(candidate['title']))
+        ) or (candidate['topical'] and bool(REGISTRY_TOPIC.search(body)))
+        category = PREVIEW if (
+            candidate['category'] == PREVIEW or urlsplit(final).hostname == 'public-inspection.federalregister.gov'
+        ) else OFFICIAL
+        document = {
+            'url': normalize(final), 'title': candidate['title'], 'category': category,
+            'published': candidate['published'], 'kind': kind, 'source': candidate['source'],
+            'sha256': hashlib.sha256(body.encode()).hexdigest(),
+            'relevant': about_topic, 'signals': focus(body) if about_topic else {},
+        }
+        suffix = 'тематические признаки в тексте' if about_topic else 'тематических признаков в тексте нет'
+        probe.add(url, f'{status}; прочитан {kind}, {len(body)} символов; {suffix}', True)
+        if parser and about_topic:
+            probe.documents.extend(page_document_links(
+                parser, document, topical=True, attachments_only=True
+            ))
+        return probe, document
+    return probe, None
+
+
+def select_documents(candidates, versions, limit, exclude):
+    by_url = {}
+    for candidate in candidates:
+        url = candidate['url']
+        if url in exclude:
+            continue
+        previous = by_url.get(url)
+        if previous is None or candidate['priority'] < previous['priority']:
+            by_url[url] = candidate
+    # Within each priority, check the least recently attempted URLs first.
+    selected = sorted(by_url.values(), key=lambda item: (
+        item['priority'], versions.get(item['url'], {}).get('last_attempt', ''),
+        not item['date_signal'], item['url'],
+    ))
+    return selected[:limit], max(0, len(selected) - limit)
+
+
+def scan_documents(checks, known_pages, versions, timestamp):
+    candidates = [item for check in checks for item in check.documents]
+    selected, deferred = select_documents(candidates, versions, DOCUMENT_BUDGET, known_pages)
+    follow_up = []
+    events = []
+    formats = {}
+    document_checks = []
+
+    with futures.ThreadPoolExecutor(max_workers=8) as pool:
+        for round_number in range(2):
+            if round_number:
+                used = known_pages | {item['url'] for item in selected}
+                selected, extra = select_documents(follow_up, versions, ATTACHMENT_BUDGET, used)
+                deferred += extra
+            for candidate, (probe, document) in zip(selected, pool.map(read_document, selected)):
+                document_checks.append(probe)
+                url = candidate['url']
+                previous = versions.get(url, {})
+                versions[url] = {**previous, 'last_attempt': timestamp}
+                if document is None:
+                    continue
+                formats[document['kind']] = formats.get(document['kind'], 0) + 1
+                if previous.get('sha256') != document['sha256'] and (
+                    document['relevant'] or previous.get('relevant')
+                ):
+                    events.append({
+                        **document,
+                        'status': 'изменился текст' if previous.get('sha256') else 'прочитан впервые',
+                    })
+                versions[url].update(sha256=document['sha256'], relevant=document['relevant'])
+                if not round_number:
+                    follow_up.extend(probe.documents)
+
+    cutoff = (datetime.fromisoformat(timestamp) - timedelta(days=35)).isoformat()
+    versions = {url: entry for url, entry in versions.items() if entry.get('last_attempt', '') >= cutoff}
+    return document_checks, events, formats, deferred, versions
+
 
 def check_sources(now):
     since = max('2026-09-01', (now.date() - timedelta(days=90)).isoformat())
@@ -571,6 +817,9 @@ def render(result):
     lines = [title, '', f'Калифорния · **{result["time_local"]}** · {result["status"]}',
              f'Проверено **{count_ok} из {len(attempts)}** запросов.',
              f'Новые записи **{len(result["findings"])}**. Изменённые страницы **{len(result["changes"])}**.', '']
+    formats = result['document_formats']
+    lines += [f'Прочитано полных текстов **{sum(formats.values())}**, включая **{formats.get("PDF", 0)} PDF**.',
+              f'Впервые прочитанные или изменившиеся тематические документы **{len(result["document_events"])}**.', '']
     if result['run_url']:
         lines += [f'[Журнал GitHub Actions]({result["run_url"]})', '']
     if result['baseline']:
@@ -593,6 +842,21 @@ def render(result):
         if not entries:
             lines.append('Новых записей по доступным каналам не найдено.')
         lines.append('')
+    lines += ['## Прочитанные официальные и предварительные документы', '']
+    for item in result['document_events'][:20]:
+        date = date_key(item['published'])
+        date_label = f' · дата в реестре {date}' if date else ''
+        lines.append(f'- [{md(item["title"])}](<{mdurl(item["url"])}>) · {item["category"]} · '
+                     f'{item["kind"]} · {item["status"]}{date_label}.')
+        for topic, excerpts in item['signals'].items():
+            lines.append(f'  - **{topic}.** {md(excerpts[0])}')
+    if not result['document_events']:
+        lines.append('В проверенных текстах новых тематических документов или изменений не обнаружено.')
+    lines += ['', 'Дата первого чтения может отличаться от даты публикации. '
+              'Упоминания дат приводятся с фрагментами текста для сверки.', '']
+    if result['documents_deferred']:
+        lines += [f'Из-за ограничения числа загрузок в этой проверке отложено '
+                  f'{result["documents_deferred"]} ссылок.', '']
     lines += ['## Изменения на отслеживаемых страницах', '']
     if not result['changes']:
         lines.append('Изменений среди полученных страниц с предыдущей версией не обнаружено.')
@@ -657,6 +921,10 @@ def run(directory=BASE):
                         'I-9 Central — продления EAD для TPS, M-274 §5.3')):
                 focus_pages.append({'url': url, **page})
             pages[url] = page
+    current_pages = {url for check in checks for url in check.pages}
+    document_checks, document_events, formats, deferred, versions = scan_documents(
+        checks, current_pages, old.get('document_versions', {}), now.isoformat()
+    )
     findings = sorted((item for key, item in found.items() if key not in seen and item['url'] not in seen),
                       key=lambda item: (item['date_signal'], date_key(item['published']), item['title']),
                       reverse=True)
@@ -666,7 +934,8 @@ def run(directory=BASE):
     search_ok = any(probe.name.startswith(('Google News', 'Bing Web')) and probe.coverage == 'проверен'
                     for probe in checks)
     success = direct_ok and registry_ok and search_ok
-    all_ok = all(probe.coverage == 'проверен' for probe in checks)
+    all_checks = checks + document_checks
+    all_ok = all(probe.coverage == 'проверен' for probe in all_checks) and not deferred
     result = {
         'time_local': now.strftime('%d.%m.%Y %H:%M:%S %Z'), 'timestamp': now.isoformat(),
         'run_url': run_url(), 'baseline': not old.get('last_run'), 'findings': findings,
@@ -674,19 +943,20 @@ def run(directory=BASE):
             'частичная проверка' if success else 'недоступен один или несколько основных каналов'),
         'core': {'official_page': direct_ok, 'federal_register': registry_ok, 'web_search': search_ok},
         'checks': [{'group': p.group, 'name': p.name, 'coverage': p.coverage, 'attempts': p.attempts}
-                   for p in checks],
+                   for p in all_checks],
         'changes': changes, 'focus_pages': focus_pages,
+        'document_events': document_events, 'document_formats': formats, 'documents_deferred': deferred,
     }
     report = render(result)
     save_atomic(directory / 'LATEST_REPORT.md', report)
     with history_path.open('a', encoding='utf-8') as handle:
         handle.write(json.dumps(result, ensure_ascii=False, separators=(',', ':')) + '\n')
     save_atomic(state_path, json.dumps({
-        'schema_version': 3, 'last_run': now.isoformat(),
-        'seen_ids': sorted(seen | found.keys()), 'pages': pages,
+        'schema_version': 4, 'last_run': now.isoformat(),
+        'seen_ids': sorted(seen | found.keys()), 'pages': pages, 'document_versions': versions,
     }, ensure_ascii=False, indent=2) + '\n')
     print('\n'.join(report.splitlines()[:9]))
-    for probe in checks:
+    for probe in all_checks:
         print(f'{probe.group} | {probe.name} | {probe.coverage} | '
               + ' / '.join(item['status'] for item in probe.attempts))
     summary = os.environ.get('GITHUB_STEP_SUMMARY')

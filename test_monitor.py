@@ -1,6 +1,32 @@
+import shutil
 import unittest
 from unittest.mock import patch
-from monitor import normalize, relevant, feed_read, public_inspection, official_page, federal_register, TextHTML
+from monitor import (
+    OFFICIAL, PREVIEW, TextHTML, document_candidate, federal_register, feed_read, finding,
+    is_official_url, normalize, official_page, public_inspection, read_document, relevant, scan_documents,
+)
+
+
+def make_pdf(text):
+    content = b'BT /F1 12 Tf 72 720 Td (' + text + b') Tj ET'
+    objects = [
+        b'<< /Type /Catalog /Pages 2 0 R >>',
+        b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+        b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R '
+        b'/Resources << /Font << /F1 5 0 R >> >> >>',
+        f'<< /Length {len(content)} >>\n'.encode() + b'stream\n' + content + b'\nendstream',
+        b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    ]
+    pdf = b'%PDF-1.4\n'
+    offsets = []
+    for index, item in enumerate(objects, start=1):
+        offsets.append(len(pdf))
+        pdf += f'{index} 0 obj\n'.encode() + item + b'\nendobj\n'
+    xref = len(pdf)
+    trailer = f'xref\n0 {len(objects) + 1}\n0000000000 65535 f \n'
+    trailer += ''.join(f'{offset:010d} 00000 n \n' for offset in offsets)
+    trailer += f'trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n'
+    return pdf + trailer.encode()
 
 class Tests(unittest.TestCase):
     def test_topic(self):
@@ -48,6 +74,50 @@ class Tests(unittest.TestCase):
         with patch('monitor.request', return_value=(data, 'HTTP 200', '')):
             report = federal_register('Ukraine employment authorization', '2026-09-01')
         self.assertEqual([item['id'] for item in report.records], ['fr:2026-12346'])
+
+    def test_generic_official_page_and_attachment(self):
+        agency = 'https://www.uscis.gov'
+        country = agency + '/humanitarian/temporary-protected-status/TPS-Ukraine'
+        notice = agency + '/newsroom/alerts/calendar-update'
+        source = b'<main><p>Temporary Protected Status (TPS) for Ukraine. This page records official updates.</p><a href="/newsroom/alerts/calendar-update">Read more</a><a href="https://uscis.gov.example.net/private.pdf">Read more PDF</a></main>'
+        content = b'<main><p>The attached instructions describe Form I-9 for Ukrainian TPS EAD A12/C19 beneficiaries and their employers.</p><a href="/sites/default/files/notice.pdf">Download</a></main>'
+        with patch('monitor.request', side_effect=[(source, 'HTTP 200', country), (content, 'HTTP 200', notice)]):
+            index = official_page('USCIS', 'TPS Ukraine', (country,))
+            self.assertEqual([item['url'] for item in index.documents], [notice])
+            probe, document = read_document(index.documents[0])
+        self.assertTrue(document['relevant'])
+        self.assertIn('Form I-9', document['signals'])
+        self.assertEqual([item['url'] for item in probe.documents], [agency + '/sites/default/files/notice.pdf'])
+        self.assertFalse(is_official_url('https://uscis.gov.example.net/private.pdf'))
+
+    @unittest.skipUnless(shutil.which('pdftotext'), 'PDF extraction requires pdftotext')
+    def test_date_appears_only_inside_preliminary_pdf(self):
+        url = 'https://public-inspection.federalregister.gov/2026-99999.pdf'
+        candidate = document_candidate(finding('General notice', url, '', 'Public Inspection', PREVIEW), 1)
+        pdf = make_pdf(b'Ukraine TPS EAD A12 and Form I-9 reminder. Term ends April 19th, 2027.')
+        with patch('monitor.request', return_value=(pdf, 'HTTP 200', url)):
+            probe, document = read_document(candidate)
+        self.assertTrue(probe.attempts[0]['ok'])
+        self.assertEqual(document['category'], PREVIEW)
+        self.assertEqual(document['kind'], 'PDF')
+        self.assertIn('19 апреля 2027', document['signals'])
+
+    def test_unchanged_document_is_suppressed_but_revision_is_reported(self):
+        url = 'https://www.uscis.gov/newsroom/general-notice'
+        candidate = document_candidate(finding('Employer update', url, '', 'USCIS', OFFICIAL), 3)
+        checks = [type('Index', (), {'documents': [candidate]})()]
+        timestamp = '2026-12-06T08:40:00-08:00'
+        initial = b'<main><p>USCIS issued a notice to employers about Ukraine TPS and employment authorization. Read the latest Form I-9 instructions.</p></main>'
+        changed = initial.replace(b'latest', b'updated')
+        with patch('monitor.request', side_effect=[
+            (initial, 'HTTP 200', url), (initial, 'HTTP 200', url), (changed, 'HTTP 200', url),
+        ]):
+            _, first, _, _, versions = scan_documents(checks, set(), {}, timestamp)
+            _, second, _, _, versions = scan_documents(checks, set(), versions, timestamp)
+            _, third, _, _, _ = scan_documents(checks, set(), versions, timestamp)
+        self.assertEqual(first[0]['status'], 'прочитан впервые')
+        self.assertEqual(second, [])
+        self.assertEqual(third[0]['status'], 'изменился текст')
 
 if __name__ == '__main__':
     unittest.main()
