@@ -1,6 +1,6 @@
 {
   "schema_version": 5,
-  "last_run": "2026-12-06T08:46:06.613404-08:00",
+  "last_run": "2026-12-06T08:57:44.230571-08:00",
   "seen_ids": [
     "fr:2026-20955",
     "fr:2026-23924",
@@ -70,19 +70,47 @@
         ]
       },
       "category": "Официальные документы и сообщения",
-      "sha256": "971a4cbbefe0173b81f68b4fdc470f6d4c5407b6f9b8af6a1089f06ce64aa9ba"
+      "sha256": "971a4cbbefe0173b81f68b4fdc470f6d4c5407b6f9b8af6a1089f06ce64aa9ba",
+      "date_mentions": [
+        [
+          "Oct. 19, 2026",
+          "See above alert for up-to-date information . TPS Designated Through: Oct. 19, 2026 Re-Registration Period: Jan. 17, 2025 - March 18, 2025 Employment Authorization Document"
+        ],
+        [
+          "Jan. 17, 2025",
+          "ation . TPS Designated Through: Oct. 19, 2026 Re-Registration Period: Jan. 17, 2025 - March 18, 2025 Employment Authorization Document (EAD) Auto-Extended by FRN Through: Ap"
+        ],
+        [
+          "March 18, 2025",
+          "gnated Through: Oct. 19, 2026 Re-Registration Period: Jan. 17, 2025 - March 18, 2025 Employment Authorization Document (EAD) Auto-Extended by FRN Through: April 19, 2026 Cont"
+        ],
+        [
+          "April 19, 2026",
+          "Employment Authorization Document (EAD) Auto-Extended by FRN Through: April 19, 2026 Continuous Residence in United States Since: Aug. 16, 2023 Continuous Physical Presence i"
+        ],
+        [
+          "Aug. 16, 2023",
+          "Through: April 19, 2026 Continuous Residence in United States Since: Aug. 16, 2023 Continuous Physical Presence in United States Since: Oct. 20, 2023 TPS Designation Date:"
+        ],
+        [
+          "Oct. 20, 2023",
+          "e: Aug. 16, 2023 Continuous Physical Presence in United States Since: Oct. 20, 2023 TPS Designation Date: April 19, 2022 Current TPS Designation Date: Oct. 20, 2023 Federal"
+        ]
+      ]
     },
     "https://www.uscis.gov/newsroom/alerts": {
       "title": "USCIS — уведомления",
       "signals": {},
       "category": "Официальные документы и сообщения",
-      "sha256": "a693a3f2d0aaa221e43abb3c6b24e0c671d356ae2c3ddc73ecd42c6e66c4a92e"
+      "sha256": "a693a3f2d0aaa221e43abb3c6b24e0c671d356ae2c3ddc73ecd42c6e66c4a92e",
+      "date_mentions": []
     },
     "https://www.dhs.gov/news": {
       "title": "DHS — публикации",
       "signals": {},
       "category": "Официальные документы и сообщения",
-      "sha256": "6661bce8d844c4e7794d023a049efb9ef6c19b6628a56a34ac6fed50854ab85c"
+      "sha256": "6661bce8d844c4e7794d023a049efb9ef6c19b6628a56a34ac6fed50854ab85c",
+      "date_mentions": []
     },
     "https://www.e-verify.gov/news": {
       "title": "E-Verify — новости",
@@ -95,7 +123,21 @@
         ]
       },
       "category": "Официальные документы и сообщения",
-      "sha256": "f97d04aa020b101237392c29bb39f7e0b7d1c950da667191bc31b0f06ec9cb6f"
+      "sha256": "f97d04aa020b101237392c29bb39f7e0b7d1c950da667191bc31b0f06ec9cb6f",
+      "date_mentions": [
+        [
+          "December 1, 2026",
+          "19 2018 2017 2016 2015 Last Updated Date Min Max Enter Search Term(s) December 1, 2026 TPS for Lebanon Extended for 6 Months; EADs Automatically Extended Through Nov. 27, 2026"
+        ],
+        [
+          "Nov. 27, 2026",
+          "or Lebanon Extended for 6 Months; EADs Automatically Extended Through Nov. 27, 2026 November 19, 2026 E-Verify Notifies 1,579 Federal Contractors of Potential Compliance Dis"
+        ],
+        [
+          "November 19, 2026",
+          "ended for 6 Months; EADs Automatically Extended Through Nov. 27, 2026 November 19, 2026 E-Verify Notifies 1,579 Federal Contractors of Potential Compliance Discrepancy October 1"
+        ]
+      ]
     },
     "https://content.govdelivery.com/accounts/USDHSCISEVERIFY/bulletins/42855b0": {
       "title": "E-Verify — уведомление по Украине",
@@ -120,7 +162,21 @@
         ]
       },
       "category": "Официальные документы и сообщения",
-      "sha256": "6ed95eb952c0bbf684cc41428d6e019ca500e25f6189b3e1b2baefa9797ece1c"
+      "sha256": "6ed95eb952c0bbf684cc41428d6e019ca500e25f6189b3e1b2baefa9797ece1c",
+      "date_mentions": [
+        [
+          "Aug. 14, 2026",
+          "he Update on Temporary Protected Status for Ukraine message posted on Aug. 14, 2026. ALERT: The Temporary Protected Status (TPS) designation of Ukraine and related benefits"
+        ],
+        [
+          "Oct. 19, 2026",
+          ") designation of Ukraine and related benefits are set to terminate on Oct. 19, 2026. USCIS is sending notices to Ukraine TPS recipients who filed a Form I-765, Application f"
+        ],
+        [
+          "April 20, 2026",
+          "19, 2026: An EAD that has an expiration date of any date on or after April 20, 2026, and before Oct. 19, 2026; and The USCIS notice extending their EAD. When completing the"
+        ]
+      ]
     },
     "https://www.uscis.gov/i-9-central/form-i-9-resources/handbook-for-employers-m-274/50-automatic-extensions-of-employment-authorization-andor-employment-authorization-documents-eads-in/53-automatic-ead-extensions-for-temporary-protected-status-tps-beneficiaries": {
       "title": "I-9 Central — продления EAD для TPS, M-274 §5.3",
@@ -139,7 +195,8 @@
         ]
       },
       "category": "Официальные документы и сообщения",
-      "sha256": "147a6993930698b991259eaef8fb0caaf2a0db2d8ce684485850259ece0b6820"
+      "sha256": "147a6993930698b991259eaef8fb0caaf2a0db2d8ce684485850259ece0b6820",
+      "date_mentions": []
     },
     "https://www.uscis.gov/i-9-central": {
       "title": "I-9 Central — указания по Form I-9",
@@ -156,7 +213,8 @@
         ]
       },
       "category": "Официальные документы и сообщения",
-      "sha256": "420c73fabcb1a624768a7f083175bf434a7473fff6984a5233d52fa959f85ae6"
+      "sha256": "420c73fabcb1a624768a7f083175bf434a7473fff6984a5233d52fa959f85ae6",
+      "date_mentions": []
     },
     "https://www.aila.org/library/practice-alert-tps-and-parole-status-updates-chart": {
       "title": "AILA — таблица TPS и parole",
@@ -181,7 +239,33 @@
         ]
       },
       "category": "СМИ и профессиональные комментарии",
-      "sha256": "0ea3df6dc3472c9fe8aa981945141207a941bdd258bd955267ac30c16ad75f64"
+      "sha256": "0ea3df6dc3472c9fe8aa981945141207a941bdd258bd955267ac30c16ad75f64",
+      "date_mentions": [
+        [
+          "12/02/2026",
+          "ibutions to the chart. TPS STATUS AND PAROLE PROGRAM UPDATE OVERVIEW (12/02/2026) Note: USCIS has been updating the “placeholder” “expiration date” for purposes of comple"
+        ],
+        [
+          "March 21, 2025",
+          "Key Updates EAD Notes Afghanistan X Terminated Termination announced March 21, 2025 Effective through July 14, 2025 Burma (Myanmar) X Terminated / Restored *see ongoing liti"
+        ],
+        [
+          "November 25, 2025",
+          "Notice terminating TPS benefits to end in 60 days. designated through November 25, 2025 As of August 7, 2026, USCIS issued the following updated guidance: “The Burma TPS designa"
+        ],
+        [
+          "August 7, 2026",
+          "enefits to end in 60 days. designated through November 25, 2025 As of August 7, 2026, USCIS issued the following updated guidance: “The Burma TPS designation is terminated, e"
+        ],
+        [
+          "Aug. 7, 2026",
+          "updated guidance: “The Burma TPS designation is terminated, effective Aug. 7, 2026. Forms I-766, Employment Authorization Document, (EADs) with category A12 or C19 issued t"
+        ],
+        [
+          "August 3, 2026",
+          "to be used when completing Form I-9 and E-Verify for TPS Burma. As of August 3, 2026, the current expiration date to reference is August 7, 2026. These updates are periodic a"
+        ]
+      ]
     },
     "https://clearinghouse.net/case/48341": {
       "title": "Открытая копия материалов дела 1:26-cv-13038",
@@ -200,7 +284,25 @@
         ]
       },
       "category": "Поисковые находки — требуется сверка",
-      "sha256": "107d87a410d1fab4ea1f6e7669b6d78ae7392ff735b41dddac76fb3599e7d3ea"
+      "sha256": "107d87a410d1fab4ea1f6e7669b6d78ae7392ff735b41dddac76fb3599e7d3ea",
+      "date_mentions": [
+        [
+          "July 22, 2025",
+          "loyment Authorization Document (EAD) extensions to one year effective July 22, 2025, and silently eliminating the longstanding regulatory requirement that USCIS process init"
+        ],
+        [
+          "October 21, 2026",
+          "September 30, 2026, which was later extended to October 30, 2026. On October 21, 2026, plaintiffs filed a motion to dismiss their appeal because defendants extended TPS-based"
+        ],
+        [
+          "September 9, 2026",
+          "ased employment authorization applications were still pending through September 9, 2026 (El Salvador) and October 19, 2026 (Ukraine and Sudan). In addition, on September 3, 2026"
+        ],
+        [
+          "October 19, 2026",
+          "one-year EADs that expired before September 9, 2026 (El Salvador) and October 19, 2026 (Ukraine and Sudan). Accordingly, the First Circuit dismissed the appeal on November 9, 2"
+        ]
+      ]
     },
     "https://www.govinfo.gov/app/details/USCOURTS-mad-1_26-cv-13038/USCOURTS-mad-1_26-cv-13038-0": {
       "title": "Федеральный суд Массачусетса — дело 1:26-cv-13038",
@@ -210,36 +312,6 @@
     }
   },
   "document_versions": {
-    "https://www.federalregister.gov/documents/2026/10/14/2026-20955/removal-of-automatic-extensions-for-certain-employment-authorization-documents": {
-      "last_attempt": "2026-12-06T08:46:06.613404-08:00",
-      "sha256": "fd82f9439e4b0294f1bff265609c8c0a43c88499c38db145a8a1d49c9d97abab",
-      "relevant": true,
-      "verified_url": "https://www.federalregister.gov/documents/full_text/text/2026/10/14/2026-20955.txt"
-    },
-    "https://public-inspection.federalregister.gov/2026-24768.pdf": {
-      "last_attempt": "2026-12-06T08:46:06.613404-08:00",
-      "sha256": "27cfd378275d5d968897b513648c86e84bcbe3c7185c5473099606fa6ecfb0d0",
-      "relevant": false,
-      "verified_url": "https://public-inspection.federalregister.gov/2026-24768.pdf"
-    },
-    "https://www.e-verify.gov/about-e-verify/whats-new/update-on-temporary-protected-status-for-ukraine-release-sept-03-2026": {
-      "last_attempt": "2026-12-06T08:46:06.613404-08:00",
-      "sha256": "c0c72bb8fb38b72f7517ecb3276b55d1872312063c54dcf84eaca30e6e498f86",
-      "relevant": true,
-      "verified_url": "https://www.e-verify.gov/about-e-verify/whats-new/update-on-temporary-protected-status-for-ukraine-release-sept-03-2026"
-    },
-    "https://www.federalregister.gov/documents/2025/01/17/2025-00771/extension-of-the-designation-of-ukraine-for-temporary-protected-status": {
-      "last_attempt": "2026-12-06T08:46:06.613404-08:00"
-    },
-    "https://www.federalregister.gov/public-inspection/2023-17875/extension-and-redesignation-of-ukraine-for-temporary-protected-status": {
-      "last_attempt": "2026-12-06T08:46:06.613404-08:00"
-    },
-    "https://www.uscis.gov/i-9-central/form-i-9-related-news/update-on-temporary-protected-status-for-ukraine-release-aug-14-2026": {
-      "last_attempt": "2026-12-06T08:46:06.613404-08:00",
-      "sha256": "795a44e981e83a14c748d9337a6310298b3a68de639e59967317131fc9fedbcf",
-      "relevant": true,
-      "verified_url": "https://www.uscis.gov/i-9-central/form-i-9-related-news/policy-related-news-archive/update-on-temporary-protected-status-for-ukraine-release-aug-14-2026"
-    },
     "https://public-inspection.federalregister.gov/2025-00771.pdf": {
       "last_attempt": "2026-12-06T08:41:32.127227-08:00",
       "sha256": "6ca18613d753498176efb7deb048066e5921841ed408315dc14f1b94d2a2b3a5",
@@ -273,18 +345,6 @@
       "sha256": "9f1f31e4dd3ae437060da45eabc9f7e5d318fb35706af212b2448290fa470634",
       "relevant": true
     },
-    "https://www.e-verify.gov/about-e-verify/whats-new/e-verify-guidance-for-employers-and-employees-now-available": {
-      "last_attempt": "2026-12-06T08:46:06.613404-08:00",
-      "sha256": "79af4450c61736c7bef0d3ce2c0ed673b1b187fa517bac72501348388738bc96",
-      "relevant": false,
-      "verified_url": "https://www.e-verify.gov/about-e-verify/whats-new/e-verify-guidance-for-employers-and-employees-now-available"
-    },
-    "https://www.uscis.gov/forms/filing-fees/additional-information-on-filing-a-fee-waiver": {
-      "last_attempt": "2026-12-06T08:46:06.613404-08:00",
-      "sha256": "1cd8289376161edca727d3eb075cd8a6ba5c4a0475544af4da915e38ab1f173b",
-      "relevant": false,
-      "verified_url": "https://www.uscis.gov/forms/filing-fees/additional-information-on-filing-a-fee-waiver"
-    },
     "https://www.uscis.gov/sites/default/files/document/fact-sheets/Fact-Sheet-Promoting-Citizenship-for-Homeless.pdf": {
       "last_attempt": "2026-12-06T08:41:32.127227-08:00",
       "sha256": "5c50c806dafe030edc84b322749747ce423bdaa47a40560725d14b36258b8eac",
@@ -299,6 +359,48 @@
       "last_attempt": "2026-12-06T08:41:32.127227-08:00",
       "sha256": "e74ccc31cd01b1397b6609012e9ecba471e029d067caba681050cc85e563a975",
       "relevant": false
+    },
+    "https://www.federalregister.gov/documents/2026/10/14/2026-20955/removal-of-automatic-extensions-for-certain-employment-authorization-documents": {
+      "last_attempt": "2026-12-06T08:57:44.230571-08:00",
+      "sha256": "fd82f9439e4b0294f1bff265609c8c0a43c88499c38db145a8a1d49c9d97abab",
+      "relevant": true,
+      "verified_url": "https://www.federalregister.gov/documents/full_text/text/2026/10/14/2026-20955.txt"
+    },
+    "https://public-inspection.federalregister.gov/2026-24768.pdf": {
+      "last_attempt": "2026-12-06T08:57:44.230571-08:00",
+      "sha256": "27cfd378275d5d968897b513648c86e84bcbe3c7185c5473099606fa6ecfb0d0",
+      "relevant": false,
+      "verified_url": "https://public-inspection.federalregister.gov/2026-24768.pdf"
+    },
+    "https://www.e-verify.gov/about-e-verify/whats-new/update-on-temporary-protected-status-for-ukraine-release-sept-03-2026": {
+      "last_attempt": "2026-12-06T08:57:44.230571-08:00",
+      "sha256": "c0c72bb8fb38b72f7517ecb3276b55d1872312063c54dcf84eaca30e6e498f86",
+      "relevant": true,
+      "verified_url": "https://www.e-verify.gov/about-e-verify/whats-new/update-on-temporary-protected-status-for-ukraine-release-sept-03-2026"
+    },
+    "https://www.federalregister.gov/documents/2025/01/17/2025-00771/extension-of-the-designation-of-ukraine-for-temporary-protected-status": {
+      "last_attempt": "2026-12-06T08:57:44.230571-08:00"
+    },
+    "https://www.federalregister.gov/public-inspection/2023-17875/extension-and-redesignation-of-ukraine-for-temporary-protected-status": {
+      "last_attempt": "2026-12-06T08:57:44.230571-08:00"
+    },
+    "https://www.uscis.gov/i-9-central/form-i-9-related-news/update-on-temporary-protected-status-for-ukraine-release-aug-14-2026": {
+      "last_attempt": "2026-12-06T08:57:44.230571-08:00",
+      "sha256": "795a44e981e83a14c748d9337a6310298b3a68de639e59967317131fc9fedbcf",
+      "relevant": true,
+      "verified_url": "https://www.uscis.gov/i-9-central/form-i-9-related-news/policy-related-news-archive/update-on-temporary-protected-status-for-ukraine-release-aug-14-2026"
+    },
+    "https://www.e-verify.gov/about-e-verify/whats-new/e-verify-guidance-for-employers-and-employees-now-available": {
+      "last_attempt": "2026-12-06T08:57:44.230571-08:00",
+      "sha256": "79af4450c61736c7bef0d3ce2c0ed673b1b187fa517bac72501348388738bc96",
+      "relevant": false,
+      "verified_url": "https://www.e-verify.gov/about-e-verify/whats-new/e-verify-guidance-for-employers-and-employees-now-available"
+    },
+    "https://www.uscis.gov/forms/filing-fees/additional-information-on-filing-a-fee-waiver": {
+      "last_attempt": "2026-12-06T08:57:44.230571-08:00",
+      "sha256": "1cd8289376161edca727d3eb075cd8a6ba5c4a0475544af4da915e38ab1f173b",
+      "relevant": false,
+      "verified_url": "https://www.uscis.gov/forms/filing-fees/additional-information-on-filing-a-fee-waiver"
     },
     "https://www.uscis.gov/sites/default/files/document/brochures/FDNS_Brochure_Web_V2_508.pdf": {
       "last_attempt": "2026-12-06T08:46:06.613404-08:00",
