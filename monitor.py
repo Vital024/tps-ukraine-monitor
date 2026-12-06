@@ -10,6 +10,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -60,6 +61,15 @@ OFFICIAL_DOMAINS = (
 DOCUMENT_BUDGET = 24
 ATTACHMENT_BUDGET = 8
 PDF_PAGE_LIMIT = 80
+OCR_PAGE_LIMIT = 3
+DATE_PATTERN = re.compile(
+    r'\b(?:(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|'
+    r'Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+'
+    r'\d{1,2}(?:st|nd|rd|th)?,?\s+20\d\d|20\d\d-\d{2}-\d{2}|'
+    r'\d{1,2}/\d{1,2}/(?:20\d\d|\d\d))\b', re.I,
+)
+DATE_CONTEXT = re.compile(r'\b(?:expir\w*|valid\w*|extended|extension|effective|through|'
+                          r'designat\w*|re[- ]?verif\w*|re[- ]?regist\w*)\b', re.I)
 
 OFFICIAL = 'Официальные документы и сообщения'
 PREVIEW = 'Public Inspection — документы до публикации'
@@ -137,12 +147,19 @@ class Probe:
     records: list[dict] = field(default_factory=list)
     pages: dict = field(default_factory=dict)
     documents: list[dict] = field(default_factory=list)
+    skipped: str = ''
+    ocr_pages: int = 0
+    partial: bool = False
 
     def add(self, url, status, ok):
         self.attempts.append({'url': url, 'ok': ok, 'status': status})
 
     @property
     def coverage(self):
+        if self.skipped:
+            return 'пропущен'
+        if self.partial:
+            return 'частично'
         successes = sum(entry['ok'] for entry in self.attempts)
         if not successes:
             return 'недоступен'
@@ -300,6 +317,22 @@ def web_search(group, query, provider):
     probe.add(url, status, False)
     return probe
 
+def google_news_checks(queries):
+    checks = []
+    rate_limited = False
+    for group, query in queries:
+        if rate_limited:
+            probe = Probe(group, 'Google News — ' + query)
+            probe.skipped = 'пропущено после ответа Google News HTTP 429'
+        else:
+            if checks:
+                time.sleep(0.7)
+            probe = web_search(group, query, 'Google News')
+            rate_limited = any(entry['status'] == 'HTTP 429' for entry in probe.attempts)
+        checks.append(probe)
+    return checks
+
+
 class TextHTML(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -375,6 +408,15 @@ def focus(body):
     return signals
 
 
+def deadline_mentions(body):
+    mentions = {}
+    for result in DATE_PATTERN.finditer(body):
+        window = body[max(0, result.start() - 70):result.end() + 90].strip()
+        if TOPIC.search(window) and DATE_CONTEXT.search(window):
+            mentions.setdefault(result[0], window)
+    return sorted(mentions.items(), key=lambda item: not bool(TARGET_DATE.search(item[0])))[:6]
+
+
 def page_document_links(parser, parent, *, topical=False, attachments_only=False):
     candidates = []
     links = parser.main_links or parser.links
@@ -427,7 +469,8 @@ def official_page(group, name, urls):
         if normalized == E_VERIFY_BULLETIN and url != urls[0]:
             name += ' — резервное уведомление E-Verify от 3 сентября 2026'
         probe.pages[normalized] = {'title': name, 'signals': signals, 'category': page_category,
-                                   'sha256': hashlib.sha256(body.encode()).hexdigest()}
+                                   'sha256': hashlib.sha256(body.encode()).hexdigest(),
+                                   'date_mentions': deadline_mentions(body) if relevant(body) else []}
         if page_category == OFFICIAL:
             topical = (
                 group in ('USCIS', 'E-Verify', 'I-9 Central')
@@ -598,8 +641,10 @@ def govinfo_register(today):
                 if cutoff.isoformat() <= match[1] <= today.isoformat():
                     issues[match[1]] = urljoin(final, link)
         probe.add(url, f'{status}; выпусков в указателе {listed}', bool(listed))
-    for date, url in sorted(issues.items(), reverse=True):
-        data, status, _ = request(url)
+    ordered_issues = sorted(issues.items(), reverse=True)
+    with futures.ThreadPoolExecutor(max_workers=3) as pool:
+        responses = list(pool.map(request, (url for _, url in ordered_issues)))
+    for (date, url), (data, status, _) in zip(ordered_issues, responses):
         if data is None:
             probe.add(url, status, False)
             continue
@@ -674,21 +719,60 @@ def date_key(value):
             return ''
 
 
+def recognize_pdf_page(data, page_number):
+    number = str(page_number)
+    rendered = subprocess.run(
+        ['pdftoppm', '-f', number, '-l', number, '-singlefile', '-scale-to', '2200', '-gray', '-png', '-'],
+        input=data, capture_output=True, timeout=6, check=True,
+    )
+    if not rendered.stdout.startswith(b'\x89PNG\r\n\x1a\n'):
+        raise ValueError('страница PDF не преобразована в изображение')
+    recognized = subprocess.run(
+        ['tesseract', 'stdin', 'stdout', '-l', 'eng', '--psm', '3'],
+        input=rendered.stdout, capture_output=True, timeout=10, check=True,
+        env={**os.environ, 'OMP_THREAD_LIMIT': '1'},
+    )
+    return ' '.join(recognized.stdout.decode('utf-8', errors='replace').split())
+
+
+def extract_pdf(data):
+    try:
+        result = subprocess.run(
+            ['pdftotext', '-f', '1', '-l', str(PDF_PAGE_LIMIT), '-layout', '-enc', 'UTF-8', '-', '-'],
+            input=data, capture_output=True, timeout=12, check=True,
+        )
+    except FileNotFoundError as err:
+        raise ValueError('pdftotext недоступен') from err
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as err:
+        raise ValueError('извлечение текста PDF завершилось ошибкой') from err
+    parts = result.stdout.decode('utf-8', errors='replace').split('\f')
+    if len(parts) > 1 and not parts[-1].strip():
+        parts.pop()
+    pages = [' '.join(part.split()) for part in parts]
+    sparse = [i for i, page in enumerate(pages) if len(page) < 40]
+    recognized = []
+    failures = []
+    for index in sparse[:OCR_PAGE_LIMIT]:
+        try:
+            text = recognize_pdf_page(data, index + 1)
+        except (OSError, ValueError, subprocess.SubprocessError) as err:
+            failures.append(f'{index + 1} ({type(err).__name__})')
+            continue
+        if len(text) >= 40:
+            pages[index] = text
+            recognized.append(index + 1)
+        else:
+            failures.append(str(index + 1))
+    body = ' '.join(page for page in pages if page)
+    if len(body) < 40:
+        raise ValueError(f'текст PDF не извлечён; OCR проверил {min(len(sparse), OCR_PAGE_LIMIT)} стр.')
+    return body, {'recognized': recognized, 'failed': failures, 'deferred': max(0, len(sparse) - OCR_PAGE_LIMIT)}
+
+
 def extract_document(data, url):
     if data.lstrip().startswith(b'%PDF-'):
-        try:
-            result = subprocess.run(
-                ['pdftotext', '-f', '1', '-l', str(PDF_PAGE_LIMIT), '-layout', '-enc', 'UTF-8', '-', '-'],
-                input=data, capture_output=True, timeout=12, check=True,
-            )
-        except FileNotFoundError as err:
-            raise ValueError('pdftotext недоступен') from err
-        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as err:
-            raise ValueError('извлечение текста PDF завершилось ошибкой') from err
-        body = ' '.join(result.stdout.decode('utf-8', errors='replace').split())
-        if len(body) < 40:
-            raise ValueError('в PDF мало извлекаемого текста, возможно это скан')
-        return None, body, 'PDF'
+        body, ocr = extract_pdf(data)
+        return None, body, 'PDF', ocr
     path = urlsplit(url).path.lower()
     if path.endswith('.pdf'):
         raise ValueError('в ответе отсутствует PDF')
@@ -696,9 +780,9 @@ def extract_document(data, url):
         body = ' '.join(data.decode('utf-8', errors='replace').split())
         if len(body) < 40:
             raise ValueError('в текстовом файле мало данных')
-        return None, body, 'текст'
+        return None, body, 'текст', {}
     parser, body = parse_page(data)
-    return parser, body, 'HTML'
+    return parser, body, 'HTML', {}
 
 
 def read_document(candidate):
@@ -713,7 +797,7 @@ def read_document(candidate):
             probe.add(url, f'{status}; переадресация на страницу ограничения доступа', False)
             continue
         try:
-            parser, body, kind = extract_document(data, final)
+            parser, body, kind, ocr = extract_document(data, final)
         except ValueError as err:
             probe.add(url, f'{status}; {err}', False)
             continue
@@ -732,9 +816,19 @@ def read_document(candidate):
             'published': candidate['published'], 'kind': kind, 'source': candidate['source'],
             'sha256': hashlib.sha256(body.encode()).hexdigest(),
             'relevant': about_topic, 'signals': focus(body) if about_topic else {},
+            'date_mentions': deadline_mentions(body) if about_topic else [], 'ocr': ocr,
         }
         suffix = 'тематические признаки в тексте' if about_topic else 'тематических признаков в тексте нет'
-        probe.add(url, f'{status}; прочитан {kind}, {len(body)} символов; {suffix}', True)
+        details = f'{status}; прочитан {kind}, {len(body)} символов; {suffix}'
+        if ocr.get('recognized'):
+            details += '; OCR страниц ' + ', '.join(map(str, ocr['recognized']))
+            probe.ocr_pages = len(ocr['recognized'])
+        if ocr.get('failed'):
+            details += '; не распознаны страницы ' + ', '.join(ocr['failed'])
+        if ocr.get('deferred'):
+            details += f'; вне лимита OCR страниц: {ocr["deferred"]}'
+        probe.partial = bool(ocr.get('failed') or ocr.get('deferred'))
+        probe.add(url, details, not probe.partial)
         if parser and about_topic:
             probe.documents.extend(page_document_links(
                 parser, document, topical=True, attachments_only=True
@@ -818,10 +912,14 @@ def check_sources(now):
     ]
     jobs += [('Федеральные суды', 'RSS федерального суда', court_feed, (url,)) for url in COURT_FEEDS]
     jobs += [(group, name, official_page, (group, name, urls)) for group, name, urls in PAGES]
-    jobs += [(group, f'{provider} — {query}', web_search, (group, query, provider))
-             for group, query in QUERY_TERMS for provider in ('Bing Web', 'Google News')]
+    jobs += [(group, f'Bing Web — {query}', web_search, (group, query, 'Bing Web'))
+             for group, query in QUERY_TERMS]
+    priority, others = QUERY_TERMS[:2], QUERY_TERMS[2:]
+    offset = ((now.toordinal() * 4 + now.hour // 6) * 3) % len(others)
+    google_queries = priority + others[offset:] + others[:offset]
     checks = []
     with futures.ThreadPoolExecutor(max_workers=12) as pool:
+        google = pool.submit(google_news_checks, google_queries)
         pending = {pool.submit(action, *args): (group, name) for group, name, action, args in jobs}
         for future in futures.as_completed(pending):
             group, name = pending[future]
@@ -831,6 +929,7 @@ def check_sources(now):
                 probe = Probe(group, name)
                 probe.add('', f'внутренняя ошибка: {type(err).__name__}: {err}', False)
                 checks.append(probe)
+        checks.extend(google.result())
     return sorted(checks, key=lambda probe: (GROUPS.index(probe.group), probe.name))
 
 def run_url():
@@ -848,8 +947,13 @@ def render(result):
              f'Проверено **{count_ok} из {len(attempts)}** запросов.',
              f'Новые записи **{len(result["findings"])}**. Изменённые страницы **{len(result["changes"])}**.', '']
     formats = result['document_formats']
-    lines += [f'Прочитано полных текстов **{sum(formats.values())}**, включая **{formats.get("PDF", 0)} PDF**.',
+    lines += [f'Извлечён текст из **{sum(formats.values())}** документов, включая **{formats.get("PDF", 0)} PDF**.',
               f'Впервые прочитанные или изменившиеся тематические документы **{len(result["document_events"])}**.', '']
+    if result['ocr_pages']:
+        lines += [f'С помощью OCR распознано страниц **{result["ocr_pages"]}**.', '']
+    if result['skipped_searches']:
+        lines += [f'Из-за ограничения Google News отложено запросов **{result["skipped_searches"]}**. '
+                  'Bing и официальные источники проверялись отдельно.', '']
     if result['run_url']:
         lines += [f'[Журнал GitHub Actions]({result["run_url"]})', '']
     if result['baseline']:
@@ -878,8 +982,12 @@ def render(result):
         date_label = f' · дата в реестре {date}' if date else ''
         lines.append(f'- [{md(item["title"])}](<{mdurl(item["url"])}>) · {item["category"]} · '
                      f'{item["kind"]} · {item["status"]}{date_label}.')
+        if item['ocr'].get('recognized'):
+            lines.append('  - В тексте есть фрагменты OCR. Даты из таких фрагментов нужно сверять со сканом.')
         for topic, excerpts in item['signals'].items():
             lines.append(f'  - **{topic}.** {md(excerpts[0])}')
+        for date, context in item['date_mentions'][:3]:
+            lines.append(f'  - **Дата в тексте {md(date)}.** {md(context)}')
     if not result['document_events']:
         lines.append('В проверенных текстах новых тематических документов или изменений не обнаружено.')
     lines += ['', 'Дата первого чтения может отличаться от даты публикации. '
@@ -902,6 +1010,8 @@ def render(result):
         lines.append(f'- [{md(item["title"])}](<{mdurl(item["url"])}>) · {item["category"]}')
         for topic, excerpts in item['signals'].items():
             lines.append(f'  - **{topic}.** {md(excerpts[0])}')
+        for date, context in item.get('date_mentions', [])[:3]:
+            lines.append(f'  - **Дата в тексте {md(date)}.** {md(context)}')
     if not result['focus_pages']:
         lines.append('Ключевые фрагменты в доступных источниках не извлечены.')
     lines += ['', '## Охват и ошибки доступа', '', '| Источник | Проверка | Результат |',
@@ -911,7 +1021,8 @@ def render(result):
             (f'[запрос {index}](<{mdurl(item["url"])}>) · ' if item['url'] else '')
             + md(item['status'])
             for index, item in enumerate(check['attempts'], start=1))
-        lines.append(f'| {check["group"]} | {md(check["name"])} | {check["coverage"]} · {attempts} |')
+        detail = attempts or md(check.get('skipped', ''))
+        lines.append(f'| {check["group"]} | {md(check["name"])} | {check["coverage"]} · {detail} |')
     lines += ['', '## Официальные ссылки для сверки', '']
     lines += [f'- [{title}]({url})' for title, url in BASELINE]
     lines += ['', 'Полнота зависит от доступа, индексации и открытости документов. '
@@ -972,8 +1083,11 @@ def run(directory=BASE):
         'status': 'все каналы ответили' if all_ok else (
             'частичная проверка' if success else 'недоступен один или несколько основных каналов'),
         'core': {'official_page': direct_ok, 'federal_register': registry_ok, 'web_search': search_ok},
-        'checks': [{'group': p.group, 'name': p.name, 'coverage': p.coverage, 'attempts': p.attempts}
+        'checks': [{'group': p.group, 'name': p.name, 'coverage': p.coverage,
+                    'attempts': p.attempts, 'skipped': p.skipped}
                    for p in all_checks],
+        'ocr_pages': sum(probe.ocr_pages for probe in document_checks),
+        'skipped_searches': sum(bool(probe.skipped) for probe in checks),
         'changes': changes, 'focus_pages': focus_pages,
         'document_events': document_events, 'document_formats': formats, 'documents_deferred': deferred,
     }
@@ -987,8 +1101,8 @@ def run(directory=BASE):
     }, ensure_ascii=False, indent=2) + '\n')
     print('\n'.join(report.splitlines()[:9]))
     for probe in all_checks:
-        print(f'{probe.group} | {probe.name} | {probe.coverage} | '
-              + ' / '.join(item['status'] for item in probe.attempts))
+        detail = probe.skipped or ' / '.join(item['status'] for item in probe.attempts)
+        print(f'{probe.group} | {probe.name} | {probe.coverage} | {detail}')
     summary = os.environ.get('GITHUB_STEP_SUMMARY')
     if summary:
         with open(summary, 'a', encoding='utf-8') as handle:

@@ -1,10 +1,11 @@
 import shutil
 import unittest
+from subprocess import CompletedProcess
 from unittest.mock import patch
 from monitor import (
     OFFICIAL, PREVIEW, TextHTML, document_candidate, federal_register, feed_read, finding,
     is_official_url, normalize, official_page, public_inspection, read_document, relevant, scan_documents,
-    select_documents,
+    select_documents, deadline_mentions, extract_pdf, google_news_checks,
 )
 
 
@@ -146,6 +147,32 @@ class Tests(unittest.TestCase):
         selected, deferred = select_documents(candidates, {}, 10, set())
         self.assertEqual(len(selected), 1)
         self.assertEqual(deferred, 0)
+
+    def test_ocr_runs_only_on_pages_with_sparse_text_and_keeps_page_order(self):
+        native = b'Native text about United States employment eligibility and the applicable EAD rules.'
+        recognized = 'Ukraine TPS EAD A12 valid through January 31, 2028 in a test document.'
+        with (
+            patch('monitor.subprocess.run', return_value=CompletedProcess([], 0, stdout=native + b'\f\f')),
+            patch('monitor.recognize_pdf_page', return_value=recognized) as ocr,
+        ):
+            text, details = extract_pdf(b'%PDF-1.4')
+        ocr.assert_called_once_with(b'%PDF-1.4', 2)
+        self.assertTrue(text.endswith(recognized))
+        self.assertEqual(details['recognized'], [2])
+        self.assertEqual(deadline_mentions(text)[0][0], 'January 31, 2028')
+
+    def test_google_rate_limit_records_skipped_queries_without_requesting_them(self):
+        queries = [('Веб-поиск', term) for term in ('first', 'second', 'third')]
+        with patch('monitor.request', return_value=(None, 'HTTP 429', '')) as request:
+            checks = google_news_checks(queries)
+        self.assertEqual(request.call_count, 1)
+        self.assertEqual([check.coverage for check in checks], ['недоступен', 'пропущен', 'пропущен'])
+        self.assertEqual(checks[1].attempts, [])
+
+    def test_deadline_extraction_accepts_a_different_date_with_context(self):
+        text = 'EADs issued under this designation remain valid through 01/31/2028.'
+        self.assertEqual(deadline_mentions(text)[0][0], '01/31/2028')
+        self.assertEqual(deadline_mentions('A meeting about Form I-9 took place on January 31, 2028.'), [])
 
 if __name__ == '__main__':
     unittest.main()
