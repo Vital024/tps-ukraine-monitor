@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from monitor import normalize, relevant, feed_read, public_inspection, official_page, TextHTML
+from monitor import normalize, relevant, feed_read, public_inspection, official_page, federal_register, TextHTML
 
 class Tests(unittest.TestCase):
     def test_topic(self):
@@ -42,6 +42,12 @@ class Tests(unittest.TestCase):
         self.assertIn(second, result.pages)
         self.assertEqual(result.attempts[0]['status'], 'HTTP 403')
 
+
+    def test_fr_rejects_incidental_country_mention_in_abstract(self):
+        data = b'{"results":[{"title":"Commercial Driver License","abstract":"Ukraine employment authorization","document_number":"2026-12345"},{"title":"Removal of Automatic Extensions for Certain Employment Authorization Documents","html_url":"https://www.federalregister.gov/d/2026-12346","document_number":"2026-12346"}]}'
+        with patch('monitor.request', return_value=(data, 'HTTP 200', '')):
+            report = federal_register('Ukraine employment authorization', '2026-09-01')
+        self.assertEqual([item['id'] for item in report.records], ['fr:2026-12346'])
 
 if __name__ == '__main__':
     unittest.main()

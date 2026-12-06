@@ -36,7 +36,15 @@ HEADERS = {'User-Agent': 'Ukraine-TPS-Public-Monitor/1.0', 'Accept': '*/*'}
 
 COUNTRY = re.compile(r'\bukrain\w*\b', re.I)
 TOPIC = re.compile(r'\b(?:TPS|Temporary Protected Status|A[-– ]?12|C[-– ]?19|EADs?|(?:employment|work) authori[sz]ation|(?:Form )?I[-– ]?9)\b', re.I)
-REGISTRY_TOPIC = re.compile(r'Temporary Protected Status|employment authori[sz]ation|Employment Eligibility Verification|Form I[- ]?9', re.I)
+REGISTRY_TOPIC = re.compile(
+    r'\b(?:temporary protected status|employment authori[sz]ation documents?|'
+    r'employment eligibility verification|form I[- ]?9)\b', re.I
+)
+COURT_CASE = re.compile(r'\b(?:1:)?26-cv-13038\b|Venezuelan Association of Massachusetts', re.I)
+COURT_FEEDS = (
+    'https://ecf.mad.uscourts.gov/cgi-bin/rss_outside_pub.pl',
+    'https://ecf.mad.uscourts.gov/cgi-bin/rss_outside.pl',
+)
 TARGET_DATE = re.compile(r'\b(?:(?:Apr\.?|April)\s+19,?\s+2027|19\s+April\s+2027|2027-04-19|0?4/19/2027)\b', re.I)
 DOCUMENT = re.compile(r'\b20\d\d-\d{5}\b')
 
@@ -84,8 +92,10 @@ PAGES = (
         E_VERIFY_BULLETIN)),
     ('I-9 Central', 'I-9 Central — указания по Form I-9', (I9, HANDBOOK, E_VERIFY_BULLETIN)),
     ('Федеральные суды', 'Федеральный суд Массачусетса — дело 1:26-cv-13038', (
-        GPO + '/app/details/USCOURTS-mad-1_26-cv-13038/USCOURTS-mad-1_26-cv-13038-1/context',
+        GPO + '/app/details/USCOURTS-mad-1_26-cv-13038/context',
         GPO + '/app/details/USCOURTS-mad-1_26-cv-13038/USCOURTS-mad-1_26-cv-13038-0')),
+    ('Федеральные суды', 'Открытая копия материалов дела 1:26-cv-13038', (
+        'https://clearinghouse.net/case/48341/',)),
     ('Reuters', 'Reuters — сообщение об Украине от 19 октября 2026', (
         'https://www.reuters.com/legal/government/us-says-immigrants-ukraine-sudan-can-keep-protected-status-now-2026-10-19/',)),
     ('AP', 'AP — сообщение об Украине от 19 октября 2026', (
@@ -167,7 +177,7 @@ def finding(title, link, date, origin, category=SEARCH, document_id=''):
             'source': origin, 'category': category, 'id': document_id or url,
             'date_signal': bool(TARGET_DATE.search(title or ''))}
 
-def feed_read(data, origin):
+def feed_read(data, origin, court=False):
     root = ET.fromstring(data)
     if root.tag.rsplit('}', 1)[-1].lower() not in ('rss', 'feed', 'rdf'):
         raise ValueError('ответ не является лентой RSS/Atom')
@@ -186,7 +196,10 @@ def feed_read(data, origin):
         title = values.get('title', '')
         desc = plain(values.get('description', values.get('summary', '')))
         link = values.get('link', '')
-        if not (relevant(title + ' ' + desc) and link):
+        topic = relevant(title + ' ' + desc)
+        if court:
+            topic |= bool(COURT_CASE.search(title + ' ' + desc))
+        if not (topic and link):
             continue
         source = urlsplit(link).hostname or ''
         publisher = values.get('source', '').lower()
@@ -195,7 +208,7 @@ def feed_read(data, origin):
                                'reuters', 'ap news', 'associated press', 'aila',
                                'american immigration lawyers association')
         item = finding(title, link, values.get('pubDate', values.get('published', values.get('updated', ''))),
-                       origin, SECONDARY if media else SEARCH)
+                       origin, OFFICIAL if court else (SECONDARY if media else SEARCH))
         if item:
             item['date_signal'] |= bool(TARGET_DATE.search(desc))
             found.append(item)
@@ -290,6 +303,8 @@ def focus(body):
 def official_page(group, name, urls):
     probe = Probe(group, name)
     is_media = group in ('Reuters', 'AP', 'AILA')
+    authority = SEARCH if urlsplit(urls[0]).hostname == 'clearinghouse.net' else OFFICIAL
+    page_category = SECONDARY if is_media else authority
     for url in urls:
         data, status, final = request(url)
         if data is None:
@@ -307,7 +322,7 @@ def official_page(group, name, urls):
         normalized = normalize(final)
         if normalized == E_VERIFY_BULLETIN and url != urls[0]:
             name += ' — резервное уведомление E-Verify от 3 сентября 2026'
-        probe.pages[normalized] = {'title': name, 'signals': signals, 'category': SECONDARY if is_media else OFFICIAL,
+        probe.pages[normalized] = {'title': name, 'signals': signals, 'category': page_category,
                                    'sha256': hashlib.sha256(body.encode()).hexdigest()}
         for link, title in parser.links:
             destination = normalize(urljoin(final, link))
@@ -345,7 +360,7 @@ def federal_register(query, since):
             for entry in entries:
                 title = entry.get('title') or ''
                 abstract = entry.get('abstract') or ''
-                if not relevant(title + ' ' + abstract) and not REGISTRY_TOPIC.search(title):
+                if not (relevant(title) or REGISTRY_TOPIC.search(title)):
                     continue
                 number = entry.get('document_number') or ''
                 item = finding(title, entry.get('html_url') or f'{FR}/d/{number}',
@@ -475,6 +490,21 @@ def govinfo_register(today):
         probe.add(GPO + '/bulkdata/FR', 'не получены XML-выпуски за последние 14 дней', False)
     return probe
 
+
+def court_feed(url):
+    probe = Probe('Федеральные суды', 'RSS федерального суда — ' + url.rsplit('/', 1)[-1])
+    data, status, _ = request(url)
+    if data is not None:
+        try:
+            probe.records = feed_read(data, 'Федеральный суд Массачусетса — карточка RSS', court=True)
+            probe.add(url, f'{status}; тематических записей {len(probe.records)}', True)
+            return probe
+        except (ET.ParseError, ValueError) as err:
+            status = f'{status}; ошибка разбора ленты: {err}'
+    probe.add(url, status, False)
+    return probe
+
+
 def load_state(path):
     try:
         state = json.loads(path.read_text('utf-8'))
@@ -510,6 +540,7 @@ def check_sources(now):
         ('Public Inspection', 'Public Inspection', public_inspection, ()),
         ('Federal Register', 'GovInfo / GPO', govinfo_register, (now.date(),)),
     ]
+    jobs += [('Федеральные суды', 'RSS федерального суда', court_feed, (url,)) for url in COURT_FEEDS]
     jobs += [(group, name, official_page, (group, name, urls)) for group, name, urls in PAGES]
     jobs += [(group, f'{provider} — {query}', web_search, (group, query, provider))
              for group, query in QUERY_TERMS for provider in ('Bing Web', 'Google News')]
