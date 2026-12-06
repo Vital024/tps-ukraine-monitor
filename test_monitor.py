@@ -4,6 +4,7 @@ from unittest.mock import patch
 from monitor import (
     OFFICIAL, PREVIEW, TextHTML, document_candidate, federal_register, feed_read, finding,
     is_official_url, normalize, official_page, public_inspection, read_document, relevant, scan_documents,
+    select_documents,
 )
 
 
@@ -118,6 +119,33 @@ class Tests(unittest.TestCase):
         self.assertEqual(first[0]['status'], 'прочитан впервые')
         self.assertEqual(second, [])
         self.assertEqual(third[0]['status'], 'изменился текст')
+
+    def test_access_page_is_replaced_by_official_text(self):
+        original = 'https://www.federalregister.gov/documents/example'
+        raw_text = 'https://www.federalregister.gov/documents/full_text/text/example.txt'
+        candidate = document_candidate(
+            finding('Employment Authorization Documents', original, '', 'Federal Register', OFFICIAL),
+            0, alternates=(raw_text,),
+        )
+        blocked = b'<main><p>Federal Register access page. Please request access to read the material and try again.</p></main>'
+        document_text = b'Ukraine Temporary Protected Status and employment authorization documents for A12 and C19.'
+        with patch('monitor.request', side_effect=[
+            (blocked, 'HTTP 200', 'https://unblock.federalregister.gov/'),
+            (document_text, 'HTTP 200', raw_text),
+        ]):
+            probe, document = read_document(candidate)
+        self.assertFalse(probe.attempts[0]['ok'])
+        self.assertTrue(probe.attempts[1]['ok'])
+        self.assertEqual(document['url'], raw_text)
+        self.assertEqual(document['kind'], 'текст')
+
+    def test_pdf_version_query_does_not_duplicate_the_document(self):
+        pdf = 'https://public-inspection.federalregister.gov/2026-54321.pdf'
+        candidates = [document_candidate(finding('Notice', url, '', 'Public Inspection', PREVIEW), 0)
+                      for url in (pdf, pdf + '?1234567890')]
+        selected, deferred = select_documents(candidates, {}, 10, set())
+        self.assertEqual(len(selected), 1)
+        self.assertEqual(deferred, 0)
 
 if __name__ == '__main__':
     unittest.main()

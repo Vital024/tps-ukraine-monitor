@@ -207,17 +207,29 @@ def is_official_url(url):
         allowed_port = parts.port in (443, None)
     except ValueError:
         return False
-    if parts.scheme != 'https' or parts.username or parts.password or not allowed_port:
+    if (parts.scheme != 'https' or parts.username or parts.password or not allowed_port
+            or host == 'unblock.federalregister.gov'):
         return False
     if host == 'content.govdelivery.com':
         return parts.path.startswith(('/accounts/USDHSCIS/', '/accounts/USDHSCISEVERIFY/'))
     return any(host == domain or host.endswith('.' + domain) for domain in OFFICIAL_DOMAINS)
 
 
-def document_candidate(item, priority, *, alternate='', topical=False):
+def document_identity(url):
+    parts = urlsplit(url)
+    if parts.hostname == 'public-inspection.federalregister.gov' and re.search(
+        r'/20\d\d-\d{5}\.pdf$', parts.path
+    ):
+        return urlunsplit((parts.scheme, parts.netloc, parts.path, '', ''))
+    return url
+
+
+def document_candidate(item, priority, *, alternates=(), topical=False):
     if not item or not is_official_url(item['url']):
         return None
-    return {**item, 'priority': priority, 'alternate': normalize(alternate), 'topical': topical}
+    return {**item, 'priority': priority, 'alternates': tuple(
+        normalize(url) for url in alternates if url and is_official_url(url)
+    ), 'topical': topical}
 
 
 def finding(title, link, date, origin, category=SEARCH, document_id=''):
@@ -386,7 +398,7 @@ def page_document_links(parser, parent, *, topical=False, attachments_only=False
         ) else OFFICIAL
         item = finding(label or path.rsplit('/', 1)[-1], url, '',
                        parent['title'] + ' — ссылка из текста', category)
-        candidate = document_candidate(item, 2 if strong_topic else 4, topical=strong_topic or topical)
+        candidate = document_candidate(item, 2 if strong_topic else 4, topical=strong_topic)
         if candidate:
             candidates.append(candidate)
     return candidates
@@ -449,8 +461,11 @@ def official_page(group, name, urls):
 def federal_register(query, since):
     probe = Probe('Federal Register', 'Federal Register — API — ' + query)
     params = {'conditions[term]': query, 'conditions[publication_date][gte]': since,
-              'per_page': 100, 'order': 'newest'}
-    url = FR + '/api/v1/documents.json?' + urlencode(params)
+              'per_page': 100, 'order': 'newest', 'fields[]': [
+                  'title', 'abstract', 'document_number', 'html_url', 'raw_text_url', 'pdf_url',
+                  'publication_date',
+              ]}
+    url = FR + '/api/v1/documents.json?' + urlencode(params, doseq=True)
     data, status, _ = request(url)
     if data is not None:
         try:
@@ -471,7 +486,8 @@ def federal_register(query, since):
                     item['date_signal'] |= bool(TARGET_DATE.search(abstract))
                     probe.records.append(item)
                     candidate = document_candidate(
-                        item, 0, alternate=entry.get('pdf_url') or '', topical=relevant(title + ' ' + abstract)
+                        item, 0, alternates=(entry.get('raw_text_url'), entry.get('pdf_url')),
+                        topical=relevant(title + ' ' + abstract),
                     )
                     if candidate:
                         probe.documents.append(candidate)
@@ -514,7 +530,7 @@ def public_inspection():
                     if title_matches:
                         probe.records.append(item)
                     candidate = document_candidate(
-                        item, 0 if title_matches else 1, alternate=entry.get('raw_text_url') or '',
+                        item, 0 if title_matches else 1, alternates=(entry.get('raw_text_url'),),
                         topical=relevant(subject),
                     )
                     if candidate:
@@ -674,6 +690,8 @@ def extract_document(data, url):
             raise ValueError('в PDF мало извлекаемого текста, возможно это скан')
         return None, body, 'PDF'
     path = urlsplit(url).path.lower()
+    if path.endswith('.pdf'):
+        raise ValueError('в ответе отсутствует PDF')
     if path.endswith('.txt') and not data.lstrip().startswith(b'<'):
         body = ' '.join(data.decode('utf-8', errors='replace').split())
         if len(body) < 40:
@@ -685,28 +703,32 @@ def extract_document(data, url):
 
 def read_document(candidate):
     probe = Probe('Полные тексты', candidate['title'])
-    urls = (candidate['url'],)
-    alternate = candidate['alternate']
-    if alternate and alternate != candidate['url'] and is_official_url(alternate):
-        urls += (alternate,)
+    urls = dict.fromkeys((candidate['url'], *candidate['alternates']))
     for url in urls:
         data, status, final = request(url, official_only=True)
         if data is None:
             probe.add(url, status, False)
+            continue
+        if not is_official_url(final):
+            probe.add(url, f'{status}; переадресация на страницу ограничения доступа', False)
             continue
         try:
             parser, body, kind = extract_document(data, final)
         except ValueError as err:
             probe.add(url, f'{status}; {err}', False)
             continue
-        about_topic = relevant(body) or (
+        matches_ukraine = any(
+            TOPIC.search(body[max(0, match.start() - 200):match.end() + 220])
+            for match in COUNTRY.finditer(body)
+        )
+        about_topic = matches_ukraine or (
             candidate['priority'] == 0 and bool(REGISTRY_TOPIC.search(candidate['title']))
         ) or (candidate['topical'] and bool(REGISTRY_TOPIC.search(body)))
         category = PREVIEW if (
             candidate['category'] == PREVIEW or urlsplit(final).hostname == 'public-inspection.federalregister.gov'
         ) else OFFICIAL
         document = {
-            'url': normalize(final), 'title': candidate['title'], 'category': category,
+            'url': document_identity(normalize(final)), 'title': candidate['title'], 'category': category,
             'published': candidate['published'], 'kind': kind, 'source': candidate['source'],
             'sha256': hashlib.sha256(body.encode()).hexdigest(),
             'relevant': about_topic, 'signals': focus(body) if about_topic else {},
@@ -724,7 +746,7 @@ def read_document(candidate):
 def select_documents(candidates, versions, limit, exclude):
     by_url = {}
     for candidate in candidates:
-        url = candidate['url']
+        url = document_identity(candidate['url'])
         if url in exclude:
             continue
         previous = by_url.get(url)
@@ -732,7 +754,7 @@ def select_documents(candidates, versions, limit, exclude):
             by_url[url] = candidate
     # Within each priority, check the least recently attempted URLs first.
     selected = sorted(by_url.values(), key=lambda item: (
-        item['priority'], versions.get(item['url'], {}).get('last_attempt', ''),
+        item['priority'], versions.get(document_identity(item['url']), {}).get('last_attempt', ''),
         not item['date_signal'], item['url'],
     ))
     return selected[:limit], max(0, len(selected) - limit)
@@ -740,6 +762,13 @@ def select_documents(candidates, versions, limit, exclude):
 
 def scan_documents(checks, known_pages, versions, timestamp):
     candidates = [item for check in checks for item in check.documents]
+    normalized_versions = {}
+    for url, version in sorted(versions.items(), key=lambda item: item[1].get('last_attempt', '')):
+        # Older versions could store an access page in place of the Federal Register text.
+        if (urlsplit(url).hostname == 'www.federalregister.gov' and not version.get('verified_url')):
+            version = {'last_attempt': version.get('last_attempt', '')}
+        normalized_versions[document_identity(url)] = version
+    versions = normalized_versions
     selected, deferred = select_documents(candidates, versions, DOCUMENT_BUDGET, known_pages)
     follow_up = []
     events = []
@@ -749,12 +778,12 @@ def scan_documents(checks, known_pages, versions, timestamp):
     with futures.ThreadPoolExecutor(max_workers=8) as pool:
         for round_number in range(2):
             if round_number:
-                used = known_pages | {item['url'] for item in selected}
+                used = known_pages | {document_identity(item['url']) for item in selected}
                 selected, extra = select_documents(follow_up, versions, ATTACHMENT_BUDGET, used)
                 deferred += extra
             for candidate, (probe, document) in zip(selected, pool.map(read_document, selected)):
                 document_checks.append(probe)
-                url = candidate['url']
+                url = document_identity(candidate['url'])
                 previous = versions.get(url, {})
                 versions[url] = {**previous, 'last_attempt': timestamp}
                 if document is None:
@@ -767,7 +796,8 @@ def scan_documents(checks, known_pages, versions, timestamp):
                         **document,
                         'status': 'изменился текст' if previous.get('sha256') else 'прочитан впервые',
                     })
-                versions[url].update(sha256=document['sha256'], relevant=document['relevant'])
+                versions[url].update(sha256=document['sha256'], relevant=document['relevant'],
+                                     verified_url=document['url'])
                 if not round_number:
                     follow_up.extend(probe.documents)
 
@@ -952,7 +982,7 @@ def run(directory=BASE):
     with history_path.open('a', encoding='utf-8') as handle:
         handle.write(json.dumps(result, ensure_ascii=False, separators=(',', ':')) + '\n')
     save_atomic(state_path, json.dumps({
-        'schema_version': 4, 'last_run': now.isoformat(),
+        'schema_version': 5, 'last_run': now.isoformat(),
         'seen_ids': sorted(seen | found.keys()), 'pages': pages, 'document_versions': versions,
     }, ensure_ascii=False, indent=2) + '\n')
     print('\n'.join(report.splitlines()[:9]))
