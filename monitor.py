@@ -1079,7 +1079,7 @@ def record_version(previous, document, timestamp):
         event = {**document, 'status': status,
                  'edits': excerpt_changes(last['snapshot'], snapshot) if 'snapshot' in last else []}
     copies[key] = {'sha256': document['sha256'], 'relevant': document['relevant'],
-                   'snapshot': snapshot, 'read_at': timestamp}
+                   'snapshot': snapshot, 'read_at': timestamp, 'category': document.get('category', OFFICIAL)}
     return {'copies': copies, 'verified_url': key, 'last_attempt': timestamp}, event
 
 def scan_documents(checks, known_pages, versions, timestamp, queue=None):
@@ -1108,6 +1108,15 @@ def scan_documents(checks, known_pages, versions, timestamp, queue=None):
             version = {'last_attempt': version.get('last_attempt', '')}
         normalized_versions[document_identity(url)] = version
     versions = normalized_versions
+    # Different discovery URLs can resolve to exactly the same published text.
+    # Keep preliminary and published material separate even when the bytes match.
+    latest_copy = {}
+    for version in versions.values():
+        for address, copy in version.get('copies', {}).items():
+            key = (address, copy.get('category', PREVIEW if preview_url(address) else OFFICIAL))
+            if copy.get('read_at', '') > latest_copy.get(key, {}).get('read_at', ''):
+                latest_copy[key] = copy
+    read_this_run = set()
     selected, deferred = select_documents(candidates, versions, DOCUMENT_BUDGET, known_pages)
     follow_up = []
     events = []
@@ -1128,8 +1137,16 @@ def scan_documents(checks, known_pages, versions, timestamp, queue=None):
                 versions[url] = {**previous, 'last_attempt': timestamp}
                 if document is None:
                     continue
-                formats[document['kind']] = formats.get(document['kind'], 0) + 1
+                address = document['url']
+                key = (address, document['category'])
+                identity = (*key, document['sha256'])
+                if identity not in read_this_run:
+                    formats[document['kind']] = formats.get(document['kind'], 0) + 1
+                    read_this_run.add(identity)
+                if key in latest_copy:
+                    previous = {**previous, 'copies': {**previous.get('copies', {}), address: latest_copy[key]}}
                 versions[url], event = record_version(previous, document, timestamp)
+                latest_copy[key] = versions[url]['copies'][address]
                 if event:
                     events.append(event)
                 if not probe.partial:
@@ -1207,7 +1224,7 @@ def render(result):
     lines += [f'Извлечён текст из **{sum(formats.values())}** документов, включая **{formats.get("PDF", 0)} PDF**.',
               f'Изменился текст ранее прочитанных документов **{sum(e["status"] == "изменился текст" for e in result["document_events"])}**. '
               f'Впервые прочитаны документы или другие копии **{sum(e["status"] != "изменился текст" for e in result["document_events"])}**.', '',
-              f'В очереди на чтение или повторную попытку **{result["pending_count"]}** ссылок.', '']
+              f'Ссылок в очереди на чтение или повторную попытку **{result["pending_count"]}**.', '']
     if result['ocr_pages']:
         lines += [f'С помощью OCR распознано страниц **{result["ocr_pages"]}**.', '']
     if result['skipped_searches']:
@@ -1263,8 +1280,7 @@ def render(result):
     lines += ['', 'Дата первого чтения может отличаться от даты публикации. '
               'Упоминания дат приводятся с фрагментами текста для сверки.', '']
     if result['documents_deferred']:
-        lines += [f'Из-за ограничения числа загрузок в этой проверке отложено '
-                  f'{result["documents_deferred"]} ссылок.', '']
+        lines += [f'Из-за ограничения числа загрузок отложено ссылок — {result["documents_deferred"]}.', '']
     lines += ['## Изменения на отслеживаемых страницах', '']
     if not result['changes']:
         lines.append('Изменений среди полученных страниц с предыдущей версией не обнаружено.')

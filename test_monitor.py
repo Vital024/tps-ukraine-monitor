@@ -290,5 +290,18 @@ class Tests(unittest.TestCase):
             check = official_page('Федеральные суды', 'Court', (url,))
         self.assertIn(pdf, [item['url'] for item in check.documents])
 
+    def test_two_links_to_one_text_count_once_even_across_runs(self):
+        links = [m.USCIS + '/old', m.USCIS + '/new']
+        items = [document_candidate(finding('Ukraine TPS', url, '', 'source'), 1) for url in links]
+        final = m.USCIS + '/canonical'
+        data = b'<main>Ukraine TPS employment authorization guidance for A12 and C19 is discussed in this test document.</main>'
+        check = m.Probe('g', 'n', documents=items)
+        with patch('monitor.request', return_value=(data, 'OK', final)):
+            probes, events, formats, _, versions = scan_documents([check], set(), {}, '2026-12-01')
+            self.assertEqual((len(probes), len(events), formats), (2, 1, {'HTML': 1}))
+            del versions[links[1]]
+            _, events, _, _, _ = scan_documents([check], set(), versions, '2026-12-02')
+            self.assertEqual(events, [])
+
 if __name__ == '__main__':
     unittest.main()
