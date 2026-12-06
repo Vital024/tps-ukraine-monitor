@@ -1,6 +1,6 @@
 {
-  "schema_version": 3,
-  "last_run": "2026-12-06T08:11:16.030417-08:00",
+  "schema_version": 4,
+  "last_run": "2026-12-06T08:41:32.127227-08:00",
   "seen_ids": [
     "fr:2026-20955",
     "fr:2026-23924",
@@ -42,6 +42,10 @@
     "https://www.e-verify.gov/taxonomy/term/575",
     "https://www.federalregister.gov/documents/2023/08/21/2023-17875/extension-and-redesignation-of-ukraine-for-temporary-protected-status",
     "https://www.federalregister.gov/documents/2025/01/17/2025-00771/extension-of-the-designation-of-ukraine-for-temporary-protected-status",
+    "https://www.govinfo.gov/app/details/USCOURTS-mad-1_26-cv-13038/USCOURTS-mad-1_26-cv-13038-0",
+    "https://www.govinfo.gov/app/details/USCOURTS-mad-1_26-cv-13038/USCOURTS-mad-1_26-cv-13038-0/context",
+    "https://www.govinfo.gov/content/pkg/USCOURTS-mad-1_26-cv-13038/pdf/USCOURTS-mad-1_26-cv-13038-0.pdf",
+    "https://www.govinfo.gov/metadata/granule/USCOURTS-mad-1_26-cv-13038/USCOURTS-mad-1_26-cv-13038-0/mods.xml",
     "https://www.uscis.gov/archive/dhs-publishes-federal-register-notice-extending-temporary-protected-status-for-ukraine",
     "https://www.uscis.gov/humanitarian/temporary-protected-status/TPS-Ukraine",
     "https://www.uscis.gov/i-9-central/form-i-9-related-news/update-on-temporary-protected-status-for-ukraine-release-aug-14-2026",
@@ -197,6 +201,109 @@
       },
       "category": "Поисковые находки — требуется сверка",
       "sha256": "107d87a410d1fab4ea1f6e7669b6d78ae7392ff735b41dddac76fb3599e7d3ea"
+    },
+    "https://www.govinfo.gov/app/details/USCOURTS-mad-1_26-cv-13038/USCOURTS-mad-1_26-cv-13038-0": {
+      "title": "Федеральный суд Массачусетса — дело 1:26-cv-13038",
+      "signals": {},
+      "category": "Официальные документы и сообщения",
+      "sha256": "caffb1b51c241c6eda2e42bca34b354941fde2646210072f59234d70308f81fb"
+    }
+  },
+  "document_versions": {
+    "https://www.federalregister.gov/documents/2026/10/14/2026-20955/removal-of-automatic-extensions-for-certain-employment-authorization-documents": {
+      "last_attempt": "2026-12-06T08:41:32.127227-08:00",
+      "sha256": "b8a13da65fb2828b3da9e54d93bc40dfa6f054c31a9e7486e3b3d2b58d64241c",
+      "relevant": true
+    },
+    "https://public-inspection.federalregister.gov/2026-24768.pdf": {
+      "last_attempt": "2026-12-06T08:41:32.127227-08:00",
+      "sha256": "27cfd378275d5d968897b513648c86e84bcbe3c7185c5473099606fa6ecfb0d0",
+      "relevant": false
+    },
+    "https://www.e-verify.gov/about-e-verify/whats-new/update-on-temporary-protected-status-for-ukraine-release-sept-03-2026": {
+      "last_attempt": "2026-12-06T08:41:32.127227-08:00",
+      "sha256": "c0c72bb8fb38b72f7517ecb3276b55d1872312063c54dcf84eaca30e6e498f86",
+      "relevant": true
+    },
+    "https://www.federalregister.gov/documents/2025/01/17/2025-00771/extension-of-the-designation-of-ukraine-for-temporary-protected-status": {
+      "last_attempt": "2026-12-06T08:41:32.127227-08:00",
+      "sha256": "b8a13da65fb2828b3da9e54d93bc40dfa6f054c31a9e7486e3b3d2b58d64241c",
+      "relevant": false
+    },
+    "https://www.federalregister.gov/public-inspection/2023-17875/extension-and-redesignation-of-ukraine-for-temporary-protected-status": {
+      "last_attempt": "2026-12-06T08:41:32.127227-08:00",
+      "sha256": "b8a13da65fb2828b3da9e54d93bc40dfa6f054c31a9e7486e3b3d2b58d64241c",
+      "relevant": false
+    },
+    "https://www.uscis.gov/i-9-central/form-i-9-related-news/update-on-temporary-protected-status-for-ukraine-release-aug-14-2026": {
+      "last_attempt": "2026-12-06T08:41:32.127227-08:00",
+      "sha256": "795a44e981e83a14c748d9337a6310298b3a68de639e59967317131fc9fedbcf",
+      "relevant": true
+    },
+    "https://public-inspection.federalregister.gov/2025-00771.pdf": {
+      "last_attempt": "2026-12-06T08:41:32.127227-08:00",
+      "sha256": "6ca18613d753498176efb7deb048066e5921841ed408315dc14f1b94d2a2b3a5",
+      "relevant": true
+    },
+    "https://public-inspection.federalregister.gov/2025-00771.pdf?1736775935=": {
+      "last_attempt": "2026-12-06T08:41:32.127227-08:00",
+      "sha256": "6ca18613d753498176efb7deb048066e5921841ed408315dc14f1b94d2a2b3a5",
+      "relevant": true
+    },
+    "https://www.e-verify.gov/about-e-verify/whats-new/temporary-protected-status-tps-for-ukraine-extended-for-18-months-certain": {
+      "last_attempt": "2026-12-06T08:41:32.127227-08:00",
+      "sha256": "0f0cee554028ebc260cecfcfa1cb862a83f638ca8889fe102b32e9bedf13a06f",
+      "relevant": true
+    },
+    "https://www.e-verify.gov/taxonomy/term/575": {
+      "last_attempt": "2026-12-06T08:41:32.127227-08:00",
+      "sha256": "5c82cbcfb4b24cd6796da3358242e116df004cc337ead83d0fb46910390d9e85",
+      "relevant": true
+    },
+    "https://www.federalregister.gov/documents/2023/08/21/2023-17875/extension-and-redesignation-of-ukraine-for-temporary-protected-status": {
+      "last_attempt": "2026-12-06T08:41:32.127227-08:00",
+      "sha256": "b8a13da65fb2828b3da9e54d93bc40dfa6f054c31a9e7486e3b3d2b58d64241c",
+      "relevant": false
+    },
+    "https://www.uscis.gov/archive/dhs-publishes-federal-register-notice-extending-temporary-protected-status-for-ukraine": {
+      "last_attempt": "2026-12-06T08:41:32.127227-08:00",
+      "sha256": "1338cfb21cd3e68adb6b739aa74a1ee8cc60e457cdc1669420aedd7363b7a538",
+      "relevant": true
+    },
+    "https://www.uscis.gov/i-9-central/form-i-9-related-news/update-on-temporary-protected-status-for-ukraine-release-sept-03-2026": {
+      "last_attempt": "2026-12-06T08:41:32.127227-08:00",
+      "sha256": "bac395b57f948ba6b32a63c6c6173031731d26d68ff5c6e1f7517e66dd2d83e0",
+      "relevant": true
+    },
+    "https://www.uscis.gov/save/current-user-agencies/news-alerts/update-on-temporary-protected-status-for-ukraine-release-sept-03-2026": {
+      "last_attempt": "2026-12-06T08:41:32.127227-08:00",
+      "sha256": "9f1f31e4dd3ae437060da45eabc9f7e5d318fb35706af212b2448290fa470634",
+      "relevant": true
+    },
+    "https://www.e-verify.gov/about-e-verify/whats-new/e-verify-guidance-for-employers-and-employees-now-available": {
+      "last_attempt": "2026-12-06T08:41:32.127227-08:00",
+      "sha256": "79af4450c61736c7bef0d3ce2c0ed673b1b187fa517bac72501348388738bc96",
+      "relevant": true
+    },
+    "https://www.uscis.gov/forms/filing-fees/additional-information-on-filing-a-fee-waiver": {
+      "last_attempt": "2026-12-06T08:41:32.127227-08:00",
+      "sha256": "1cd8289376161edca727d3eb075cd8a6ba5c4a0475544af4da915e38ab1f173b",
+      "relevant": true
+    },
+    "https://www.uscis.gov/sites/default/files/document/fact-sheets/Fact-Sheet-Promoting-Citizenship-for-Homeless.pdf": {
+      "last_attempt": "2026-12-06T08:41:32.127227-08:00",
+      "sha256": "5c50c806dafe030edc84b322749747ce423bdaa47a40560725d14b36258b8eac",
+      "relevant": false
+    },
+    "https://www.uscis.gov/sites/default/files/document/fact-sheets/Fact-Sheet-Promoting-Citizenship-for-Low-Income_SPA.pdf": {
+      "last_attempt": "2026-12-06T08:41:32.127227-08:00",
+      "sha256": "cb08b4b831cd346060f23d498cdf1ce88761e49815f1f37d07c72b1d0da933f0",
+      "relevant": false
+    },
+    "https://www.uscis.gov/sites/default/files/document/fact-sheets/FactSheetI-912RequestforFeeWaiverForFormN-400.pdf": {
+      "last_attempt": "2026-12-06T08:41:32.127227-08:00",
+      "sha256": "e74ccc31cd01b1397b6609012e9ecba471e029d067caba681050cc85e563a975",
+      "relevant": false
     }
   }
 }
