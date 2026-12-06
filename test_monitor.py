@@ -1,3 +1,4 @@
+import monitor as m
 import shutil
 import unittest
 from subprocess import CompletedProcess
@@ -173,6 +174,92 @@ class Tests(unittest.TestCase):
         text = 'EADs issued under this designation remain valid through 01/31/2028.'
         self.assertEqual(deadline_mentions(text)[0][0], '01/31/2028')
         self.assertEqual(deadline_mentions('A meeting about Form I-9 took place on January 31, 2028.'), [])
+
+    def test_employer_guidance_without_country(self):
+        self.assertTrue(m.employer_rule('Form I-9 Supplement B Reverification and Rehires'))
+        self.assertTrue(m.employer_rule('Automatic EAD extensions for A12 and C19'))
+        self.assertFalse(m.employer_rule('New cafeteria menu for all employers'))
+        self.assertFalse(m.employer_rule('EAD ' + 'unrelated ' * 40 + 'extension'))
+        xml = b'<rss><channel><item><title>Reverification on Form I-9</title><link>https://example.org/x</link></item></channel></rss>'
+        self.assertEqual(len(feed_read(xml, 'test')), 1)
+
+    def test_sitemap_discovers_new_pages_and_ignores_external_links(self):
+        url = m.USCIS + '/sitemap.xml'
+        index = f'<sitemapindex><sitemap><loc>{url}?page=1</loc></sitemap></sitemapindex>'.encode()
+        data = b'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://www.uscis.gov/new/ukraine-tps</loc></url><url><loc>https://www.uscis.gov/new/i-9-reverification</loc><lastmod>2026-12-01</lastmod></url><url><loc>https://fake.example/ukraine-tps</loc></url></urlset>'
+        with patch('monitor.request', side_effect=[(index, 'OK', url), (m.gzip.compress(data), 'OK', url)]):
+            check = m.sitemap('USCIS', url, 0)
+        self.assertEqual(len(check.documents), 2)
+        self.assertEqual(check.documents[1]['modified'], '2026-12-01')
+        self.assertFalse(check.documents[1]['published'])
+        self.assertFalse(check.records)
+
+    def test_sitemap_access_page_is_an_error(self):
+        url = m.USCIS + '/sitemap.xml'
+        with patch('monitor.request', return_value=(b'<html>Denied</html>', 'OK', url)):
+            self.assertEqual(m.sitemap('USCIS', url, 0).coverage, 'недоступен')
+
+    def test_fr_number_resolves_to_published_xml(self):
+        url = m.FR + '/public-inspection/2026-12345/example'
+        xml = m.FR + '/documents/full_text/xml/2026/12/01/2026-12345.xml'
+        info = m.json.dumps(dict(document_number='2026-12345', publication_date='2026-12-01',
+                                 full_text_xml_url=xml, title='Published Ukraine TPS notice')).encode()
+        body = b'<NOTICE><P>Notice concerning Temporary Protected Status for Ukraine and employment authorization for TPS beneficiaries.</P></NOTICE>'
+        candidate = document_candidate(finding('Notice', url, '', 'source', PREVIEW), 2)
+        with patch('monitor.request', side_effect=[(None, 'HTTP 403', url), (info, 'OK', m.FR),
+                                                   (body, 'OK', xml)]):
+            probe, doc = read_document(candidate)
+        self.assertEqual(doc['category'], OFFICIAL)
+        self.assertEqual(doc['kind'], 'XML')
+        self.assertEqual(doc['published'], '2026-12-01')
+        self.assertEqual(probe.coverage, 'частично')
+
+    def test_mismatched_fr_number_rejected(self):
+        url = m.FR + '/documents/2026-12345'
+        item = document_candidate(finding('Notice', url, '', 'source'), 2)
+        with patch('monitor.request', side_effect=[(None, 'HTTP 403', url),
+                (b'{"document_number":"2026-99999"}', 'OK', m.FR)]):
+            probe, doc = read_document(item)
+        self.assertIsNone(doc)
+        self.assertEqual(probe.coverage, 'недоступен')
+
+    def test_switching_copies_then_editing_dates(self):
+        a = dict(url='html', relevant=True, sha256='1', signals={'EAD': ['old date']})
+        b = dict(a, url='pdf', sha256='2')
+        state, _ = m.record_version({}, a, 't')
+        state, event = m.record_version(state, b, 't')
+        self.assertEqual(event['status'], 'впервые прочитана другая копия')
+        state, event = m.record_version(state, a, 't')
+        self.assertIsNone(event)
+        state, event = m.record_version(state, dict(a, sha256='3', signals={'EAD': ['new date']}), 't')
+        self.assertEqual(event['status'], 'изменился текст')
+        self.assertEqual(event['edits'], [dict(topic='EAD', old='old date', new='new date')])
+
+    def test_disappearing_link_retried_and_removed_after_success(self):
+        url = m.USCIS + '/notice'
+        item = document_candidate(finding('Ukraine TPS', url, '', 'source'), 1)
+        queue = {}
+        content = b'<main>Ukraine TPS employment authorization guidance for A12 and C19 is discussed in this test document.</main>'
+        with patch('monitor.request', side_effect=[(None, 'HTTP 503', url), (content, 'OK', url)]):
+            scan_documents([m.Probe('g','n',documents=[item])], set(), {}, '2026-12-01', queue)
+            self.assertIn(url, queue)
+            restored = m.json.loads(m.json.dumps(queue))
+            _, events, _, _, _ = scan_documents([], set(), {}, '2026-12-02', restored)
+        self.assertEqual(events[0]['url'], url)
+        self.assertFalse(restored)
+        with patch('monitor.request') as get:
+            scan_documents([], set(), {}, '2026-12-10', queue)
+            get.assert_not_called()
+        self.assertFalse(queue)
+
+    def test_new_general_rule_flagged_for_review(self):
+        url = m.USCIS + '/new/form-i-9-reverification'
+        item = document_candidate(finding('Form I-9 reverification', url, '', 'source'), 3)
+        body = b'<main>Form I-9 reverification and rehire instructions for employers. Please review the instructions below.</main>'
+        with patch('monitor.request', return_value=(body, 'OK', url)):
+            _, doc = read_document(item)
+        self.assertTrue(doc['relevant'])
+        self.assertFalse(doc['ukraine_context'])
 
 if __name__ == '__main__':
     unittest.main()

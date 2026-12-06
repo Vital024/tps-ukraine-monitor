@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import concurrent.futures as futures
+import gzip
+import io
 import hashlib
 import html
 import json
@@ -18,7 +20,7 @@ from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 from zoneinfo import ZoneInfo
 
@@ -58,6 +60,20 @@ OFFICIAL_DOMAINS = (
     'uscis.gov', 'dhs.gov', 'e-verify.gov', 'federalregister.gov', 'govinfo.gov',
     'archives.gov', 'uscourts.gov', 'supremecourt.gov',
 )
+SITEMAPS = (
+    ('USCIS', USCIS + '/sitemap.xml'),
+    ('DHS', 'https://www.dhs.gov/sitemap.xml'),
+    ('E-Verify', 'https://www.e-verify.gov/sitemap.xml'),
+)
+CODE = re.compile(r'\b(?:A[ (.-]*12|C[ (.-]*19)\b', re.I)
+WORK = re.compile(r'\b(?:EADs?|employment authori[sz]ation|I[ -]?766|work permits?)\b', re.I)
+FORM = re.compile(r'\b(?:I[ -]?9|M[ -]?274|employment eligibility verification)\b', re.I)
+RULE = re.compile(r'\b(?:auto(?:matic(?:ally)?)? extend\w*|extensions?|extended|expir\w*|'
+                  r'validity|re[ -]?verif\w*|rehires?|supplement b|new edition|acceptable documents)\b', re.I)
+PROTECTION = re.compile(r'\b(?:TPS|temporary protected status)\b', re.I)
+QUEUE_DAYS = 7
+MAP_LIMIT = 4
+
 DOCUMENT_BUDGET = 24
 ATTACHMENT_BUDGET = 8
 PDF_PAGE_LIMIT = 80
@@ -83,6 +99,10 @@ QUERY_TERMS = (
     ('Веб-поиск', '"Ukraine" "TPS" "April 19" "2027"'),
     ('Веб-поиск', '"Ukrainian" "employment authorization" "automatic extension"'),
     ('Веб-поиск', '"Ukraine" "reverification" "Form I-9"'),
+    ('I-9 Central', 'site:uscis.gov "Form I-9" "reverification" "TPS"'),
+    ('E-Verify', 'site:e-verify.gov "automatic extension" "EAD"'),
+    ('Веб-поиск', '"A12" "C19" "employment authorization"'),
+    ('Федеральные суды', '"26-cv-13038" TPS'),
     ('USCIS', 'site:uscis.gov Ukraine "temporary protected status"'),
     ('USCIS', 'site:uscis.gov Ukraine "Form I-766" "A12"'),
     ('DHS', 'site:dhs.gov Ukraine "temporary protected status"'),
@@ -117,6 +137,9 @@ PAGES = (
         I9 + '/form-i-9-acceptable-documents/employment-authorization-extensions',
         USCIS + '/working-in-the-united-states/information-for-employers-and-employees/automatic-employment-authorization-document-ead-extension',
         E_VERIFY_BULLETIN)),
+    ('I-9 Central', 'I-9 Central — новые сообщения для работодателей',
+     (I9 + '/form-i-9-related-news',)),
+    ('E-Verify', 'E-Verify — новые публикации', ('https://www.e-verify.gov/about-e-verify/whats-new',)),
     ('I-9 Central', 'I-9 Central — указания по Form I-9', (I9, HANDBOOK, E_VERIFY_BULLETIN)),
     ('Федеральные суды', 'Федеральный суд Массачусетса — дело 1:26-cv-13038', (
         GPO + '/app/details/USCOURTS-mad-1_26-cv-13038/context',
@@ -217,6 +240,25 @@ def relevant(value: str) -> bool:
     return bool(COUNTRY.search(value) and TOPIC.search(value))
 
 
+def employer_rule(value):
+    """Keep related terms close together, especially in large pages with navigation."""
+    text = re.sub(r'[-–—_]+', ' ', value)
+    for match in re.finditer(r'\b(?:EADs?|employment authori[sz]ation|work permits?|I ?766|'
+                             r'I ?9|M ?274|employment eligibility verification|A[ (.]*12|C[ (.]*19)\b', text, re.I):
+        part = text[max(0, match.start()-110):match.end()+110]
+        if ((CODE.search(part) and (WORK.search(part) or PROTECTION.search(part) or FORM.search(part)))
+                or ((WORK.search(part) or FORM.search(part)) and RULE.search(part))
+                or (PROTECTION.search(part) and (WORK.search(part) or FORM.search(part)))):
+            return True
+    return False
+
+
+def preview_url(url):
+    parts = urlsplit(url)
+    return (parts.hostname == 'public-inspection.federalregister.gov' or
+            (parts.hostname in ('www.federalregister.gov', 'federalregister.gov')
+             and parts.path.startswith('/public-inspection/')))
+
 def is_official_url(url):
     try:
         parts = urlsplit(url)
@@ -276,9 +318,8 @@ def feed_read(data, origin, court=False):
         title = values.get('title', '')
         desc = plain(values.get('description', values.get('summary', '')))
         link = values.get('link', '')
-        topic = relevant(title + ' ' + desc)
-        if court:
-            topic |= bool(COURT_CASE.search(title + ' ' + desc))
+        snippet = title + ' ' + desc
+        topic = relevant(snippet) or bool(COURT_CASE.search(snippet)) or employer_rule(snippet)
         if not (topic and link):
             continue
         source = urlsplit(link).hostname or ''
@@ -431,16 +472,17 @@ def page_document_links(parser, parent, *, topical=False, attachments_only=False
         if attachments_only and not pdf:
             continue
         strong_topic = relevant(label + ' ' + path.replace('-', ' '))
+        employer = employer_rule(label + ' ' + path.rsplit('/', 1)[-1])
         generic = topical and (pdf or GENERIC_LINK.search(label))
-        if not (strong_topic or generic):
+        if not (strong_topic or generic or employer):
             continue
         # A PDF linked by a preliminary filing stays preliminary.
         category = PREVIEW if (
-            parent['category'] == PREVIEW or urlsplit(url).hostname == 'public-inspection.federalregister.gov'
+            parent['category'] == PREVIEW or preview_url(url)
         ) else OFFICIAL
         item = finding(label or path.rsplit('/', 1)[-1], url, '',
                        parent['title'] + ' — ссылка из текста', category)
-        candidate = document_candidate(item, 2 if strong_topic else 4, topical=strong_topic)
+        candidate = document_candidate(item, 2 if strong_topic else (3 if employer else 4), topical=strong_topic)
         if candidate:
             candidates.append(candidate)
     return candidates
@@ -460,6 +502,9 @@ def official_page(group, name, urls):
             parser, body = parse_page(data)
         except ValueError as err:
             probe.add(url, f'{status}; {err}', False)
+            continue
+        if page_category == OFFICIAL and not is_official_url(final):
+            probe.add(url, f'{status}; не подтверждён официальный адрес после перенаправления', False)
             continue
         if group == 'AILA' and re.search(r'member(?:s only| login)|log in to (?:view|access)', body[:800], re.I):
             probe.add(url, f'{status}; доступна только открытая часть страницы AILA', False)
@@ -491,14 +536,75 @@ def official_page(group, name, urls):
                 continue
             if court_document:
                 title = 'Дело 1:26-cv-13038 — ' + title
-            host = urlsplit(destination).hostname or ''
-            government = host.endswith('.gov') or host == 'content.govdelivery.com'
+            government = is_official_url(destination)
             category = SECONDARY if is_media else (OFFICIAL if government else SEARCH)
+            if preview_url(destination):
+                category = PREVIEW
             item = finding(title, destination, '', name + ' — ссылка со страницы', category)
             if item:
                 probe.records.append(item)
         probe.add(url, f'{status}; извлечено {len(body)} символов', True)
         break
+    return probe
+
+def sitemap(group, url, slot):
+    """Inspect public site indexes even when search engines have not indexed the page yet."""
+    probe = Probe(group, 'Карта сайта — ' + group)
+    pending, visited = [url], set()
+    while pending and len(visited) < MAP_LIMIT + 1:
+        current = pending.pop(0)
+        if current in visited:
+            continue
+        visited.add(current)
+        data, status, final = request(current, official_only=True)
+        if data is None:
+            probe.add(current, status, False)
+            continue
+        try:
+            if not is_official_url(final):
+                raise ValueError('неофициальный адрес карты')
+            if data.startswith(b'\x1f\x8b'):
+                with gzip.GzipFile(fileobj=io.BytesIO(data)) as stream:
+                    data = stream.read(MAX_BYTES + 1)
+                if len(data) > MAX_BYTES:
+                    raise ValueError('слишком большая карта')
+            root = ET.fromstring(data)
+            kind = root.tag.split('}')[-1]
+            if kind not in ('sitemapindex', 'urlset'):
+                raise ValueError('ожидалась XML-карта сайта')
+            children, count, matched = [], 0, 0
+            for node in root:
+                loc = normalize((node.findtext('{*}loc') or '').strip())
+                if not loc or not is_official_url(loc):
+                    continue
+                count += 1
+                if kind == 'sitemapindex':
+                    children.append(loc)
+                    continue
+                path = unquote(urlsplit(loc).path).strip('/')
+                slug = path.split('/')[-1].replace('-', ' ').replace('_', ' ')
+                topic = relevant(path.replace('-', ' ')) or bool(COUNTRY.search(slug) and
+                                                               'i-9-central/' in path.lower())
+                if not (topic or employer_rule(slug)):
+                    continue
+                item = finding(slug, loc, '', probe.name, PREVIEW if preview_url(loc) else OFFICIAL)
+                priority = 2 if topic else 3
+                if '/archive/' in '/' + path:
+                    priority += 2
+                candidate = document_candidate(item, priority, topical=bool(topic))
+                candidate['modified'] = date_key((node.findtext('{*}lastmod') or '')[:10])
+                probe.documents.append(candidate)
+                matched += 1
+            if children:
+                start = (slot * MAP_LIMIT) % len(children)
+                pending.extend(children[start:] + children[:start])
+            probe.add(current, f'{status}; адресов {count}, тематических ссылок {matched}', bool(count))
+        except (ValueError, ET.ParseError, OSError, EOFError) as err:
+            probe.add(current, f'{status}; ошибка карты сайта: {err}', False)
+    remaining = len(set(pending) - visited)
+    if remaining:
+        probe.partial = True
+        probe.attempts[-1]['status'] += f'; вне лимита вложенных карт {remaining}, выбор меняется по расписанию'
     return probe
 
 def federal_register(query, since):
@@ -519,7 +625,9 @@ def federal_register(query, since):
             for entry in entries:
                 title = entry.get('title') or ''
                 abstract = entry.get('abstract') or ''
-                if not (relevant(title) or REGISTRY_TOPIC.search(title)):
+                if not (relevant(title) or REGISTRY_TOPIC.search(title) or employer_rule(title)
+                        or (COUNTRY.search(abstract) and PROTECTION.search(abstract))
+                        or (CODE.search(abstract) and employer_rule(abstract))):
                     continue
                 number = entry.get('document_number') or ''
                 item = finding(title, entry.get('html_url') or f'{FR}/d/{number}',
@@ -774,6 +882,17 @@ def extract_document(data, url):
         body, ocr = extract_pdf(data)
         return None, body, 'PDF', ocr
     path = urlsplit(url).path.lower()
+    if path.endswith('.xml'):
+        try:
+            root = ET.fromstring(data)
+        except ET.ParseError as err:
+            raise ValueError('ошибка XML') from err
+        if root.tag.split('}')[-1] not in ('NOTICE', 'RULE', 'PRORULE', 'PRESDOCU', 'CORRECT'):
+            raise ValueError('неизвестный тип документа XML')
+        body = ' '.join(' '.join(root.itertext()).split())
+        if len(body) < 80:
+            raise ValueError('в XML мало текста')
+        return None, body, 'XML', {}
     if path.endswith('.pdf'):
         raise ValueError('в ответе отсутствует PDF')
     if path.endswith('.txt') and not data.lstrip().startswith(b'<'):
@@ -785,10 +904,41 @@ def extract_document(data, url):
     return parser, body, 'HTML', {}
 
 
+def document_routes(candidate, probe):
+    """Resolve a Federal Register citation only if the original page could not be read."""
+    url = candidate['url']
+    yield url, '', ''
+    parts = urlsplit(url)
+    number = DOCUMENT.search(parts.path)
+    seen = {url}
+    alternatives = list(candidate['alternates'])
+    metadata = {}
+    if parts.hostname in ('www.federalregister.gov', 'federalregister.gov') and number:
+        api = FR + '/api/v1/documents/' + number[0] + '.json'
+        data, status, final = request(api, official_only=True)
+        try:
+            info = json.loads(data or b'{}')
+            if not is_official_url(final) or info.get('document_number') != number[0]:
+                raise ValueError('не подтверждён номер документа')
+            date = date_key(info.get('publication_date'))
+            if not date:
+                raise ValueError('отсутствует дата публикации')
+            metadata = info
+            routes = [info.get(k) for k in ('raw_text_url', 'full_text_xml_url', 'body_html_url')]
+            routes += [f'{GPO}/content/pkg/FR-{date}/html/{number[0]}.htm', info.get('pdf_url')]
+            alternatives = [u for u in routes if u and number[0] in urlsplit(u).path] + alternatives
+            probe.add(api, f'{status}; найдена карточка {number[0]} от {date}', True)
+        except (ValueError, AttributeError, TypeError) as err:
+            probe.add(api, f'{status}; {err}', False)
+    for alternative in alternatives:
+        if alternative in seen or not is_official_url(alternative):
+            continue
+        seen.add(alternative)
+        yield alternative, metadata.get('publication_date', ''), metadata.get('title', '')
+
 def read_document(candidate):
     probe = Probe('Полные тексты', candidate['title'])
-    urls = dict.fromkeys((candidate['url'], *candidate['alternates']))
-    for url in urls:
+    for url, published, title in document_routes(candidate, probe):
         data, status, final = request(url, official_only=True)
         if data is None:
             probe.add(url, status, False)
@@ -808,12 +958,19 @@ def read_document(candidate):
         about_topic = matches_ukraine or (
             candidate['priority'] == 0 and bool(REGISTRY_TOPIC.search(candidate['title']))
         ) or (candidate['topical'] and bool(REGISTRY_TOPIC.search(body)))
-        category = PREVIEW if (
-            candidate['category'] == PREVIEW or urlsplit(final).hostname == 'public-inspection.federalregister.gov'
-        ) else OFFICIAL
+        general = employer_rule(body) and employer_rule(candidate['title'] + ' ' + urlsplit(final).path.split('/')[-1])
+        specific_case = bool(COURT_CASE.search(body))
+        about_topic = about_topic or general or specific_case
+        category = PREVIEW if (preview_url(final) or
+            (candidate['category'] == PREVIEW and not published)) else OFFICIAL
+        if parser:
+            heading = re.search(r'<h1\b[^>]*>(.*?)</h1>', data.decode('utf-8', 'replace'), re.I | re.S)
+            if heading and not title:
+                title = plain(heading[1])[:280]
         document = {
-            'url': document_identity(normalize(final)), 'title': candidate['title'], 'category': category,
-            'published': candidate['published'], 'kind': kind, 'source': candidate['source'],
+            'url': document_identity(normalize(final)), 'title': plain(title)[:280] or candidate['title'], 'category': category,
+            'published': published or candidate['published'], 'kind': kind, 'source': candidate['source'],
+            'ukraine_context': matches_ukraine, 'requested_url': candidate['url'],
             'sha256': hashlib.sha256(body.encode()).hexdigest(),
             'relevant': about_topic, 'signals': focus(body) if about_topic else {},
             'date_mentions': deadline_mentions(body) if about_topic else [], 'ocr': ocr,
@@ -837,6 +994,15 @@ def read_document(candidate):
     return probe, None
 
 
+def safe_read_document(candidate):
+    try:
+        return read_document(candidate)
+    except Exception as err:
+        probe = Probe('Полные тексты', candidate['title'])
+        probe.add(candidate['url'], f'ошибка чтения документа {type(err).__name__}: {err}', False)
+        return probe, None
+
+
 def select_documents(candidates, versions, limit, exclude):
     by_url = {}
     for candidate in candidates:
@@ -846,16 +1012,85 @@ def select_documents(candidates, versions, limit, exclude):
         previous = by_url.get(url)
         if previous is None or candidate['priority'] < previous['priority']:
             by_url[url] = candidate
+        if previous:
+            by_url[url]['alternates'] = list(dict.fromkeys([*previous['alternates'], *candidate['alternates']]))
+            by_url[url]['modified'] = max(previous.get('modified', ''), candidate.get('modified', ''))
     # Within each priority, check the least recently attempted URLs first.
     selected = sorted(by_url.values(), key=lambda item: (
         item['priority'], versions.get(document_identity(item['url']), {}).get('last_attempt', ''),
-        not item['date_signal'], item['url'],
+        not item['date_signal'], -int((item.get('modified') or '0').replace('-', '')), item['url'],
     ))
+    # Reserve part of the budget so less prominent links also get a turn.
+    if len(selected) > limit and limit >= 4:
+        head = selected[:limit - limit // 4]
+        tail = sorted(selected[len(head):], key=lambda item: (
+            versions.get(document_identity(item['url']), {}).get('last_attempt', ''),
+            item.get('queued_since', ''), item['priority'],
+        ))
+        selected = head + tail
     return selected[:limit], max(0, len(selected) - limit)
 
 
-def scan_documents(checks, known_pages, versions, timestamp):
-    candidates = [item for check in checks for item in check.documents]
+def excerpt_changes(before, after):
+    edits = []
+    for topic in sorted(before.keys() | after.keys()):
+        old, new = before.get(topic, []), after.get(topic, [])
+        removed = next((v for v in old if v not in new), '')
+        added = next((v for v in new if v not in old), '')
+        if removed or added:
+            edits.append({'topic': topic, 'old': removed, 'new': added})
+    return edits
+
+
+def signal_snapshot(document):
+    result = {k: v[:4] for k, v in document.get('signals', {}).items()}
+    if document.get('date_mentions'):
+        result['Упоминания сроков'] = [snippet for _, snippet in document['date_mentions']]
+    return result
+
+
+def record_version(previous, document, timestamp):
+    # Compare only like copies. An alternate format is a baseline, not proof of a revision.
+    copies = dict(previous.get('copies', {}))
+    legacy = previous.get('verified_url')
+    if legacy and previous.get('sha256') and legacy not in copies:
+        copies[legacy] = {k: previous[k] for k in ('sha256', 'relevant') if k in previous}
+    key = document['url']
+    last = copies.get(key, {})
+    snapshot = signal_snapshot(document)
+    event = None
+    if last.get('sha256') != document['sha256'] and (document['relevant'] or last.get('relevant')):
+        if last:
+            status = 'изменился текст'
+        elif copies:
+            status = 'впервые прочитана другая копия'
+        else:
+            status = 'прочитан впервые'
+        event = {**document, 'status': status,
+                 'edits': excerpt_changes(last['snapshot'], snapshot) if 'snapshot' in last else []}
+    copies[key] = {'sha256': document['sha256'], 'relevant': document['relevant'],
+                   'snapshot': snapshot, 'read_at': timestamp}
+    return {'copies': copies, 'verified_url': key, 'last_attempt': timestamp}, event
+
+def scan_documents(checks, known_pages, versions, timestamp, queue=None):
+    if queue is None:
+        queue = {}
+    cutoff = (datetime.fromisoformat(timestamp) - timedelta(days=QUEUE_DAYS)).isoformat()
+    for key, item in list(queue.items()):
+        if key in known_pages or item['last_seen'] < cutoff or not is_official_url(item['url']):
+            del queue[key]
+    def remember(items):
+        for item in items:
+            key = document_identity(item['url'])
+            if key in known_pages:
+                continue
+            old = queue.get(key, {})
+            merged = {**item, 'last_seen': timestamp, 'queued_since': old.get('queued_since', timestamp)}
+            if old and old['last_seen'] == timestamp:
+                merged = select_documents([merged, old], {}, 1, set())[0][0]
+            queue[key] = merged
+    remember(item for check in checks for item in check.documents)
+    candidates = list(queue.values())
     normalized_versions = {}
     for url, version in sorted(versions.items(), key=lambda item: item[1].get('last_attempt', '')):
         # Older versions could store an access page in place of the Federal Register text.
@@ -873,9 +1108,10 @@ def scan_documents(checks, known_pages, versions, timestamp):
         for round_number in range(2):
             if round_number:
                 used = known_pages | {document_identity(item['url']) for item in selected}
+                remember(item for item in follow_up if document_identity(item['url']) not in used)
                 selected, extra = select_documents(follow_up, versions, ATTACHMENT_BUDGET, used)
                 deferred += extra
-            for candidate, (probe, document) in zip(selected, pool.map(read_document, selected)):
+            for candidate, (probe, document) in zip(selected, pool.map(safe_read_document, selected)):
                 document_checks.append(probe)
                 url = document_identity(candidate['url'])
                 previous = versions.get(url, {})
@@ -883,20 +1119,18 @@ def scan_documents(checks, known_pages, versions, timestamp):
                 if document is None:
                     continue
                 formats[document['kind']] = formats.get(document['kind'], 0) + 1
-                if previous.get('sha256') != document['sha256'] and (
-                    document['relevant'] or previous.get('relevant')
-                ):
-                    events.append({
-                        **document,
-                        'status': 'изменился текст' if previous.get('sha256') else 'прочитан впервые',
-                    })
-                versions[url].update(sha256=document['sha256'], relevant=document['relevant'],
-                                     verified_url=document['url'])
+                versions[url], event = record_version(previous, document, timestamp)
+                if event:
+                    events.append(event)
+                if not probe.partial:
+                    queue.pop(url, None)
                 if not round_number:
                     follow_up.extend(probe.documents)
 
     cutoff = (datetime.fromisoformat(timestamp) - timedelta(days=35)).isoformat()
     versions = {url: entry for url, entry in versions.items() if entry.get('last_attempt', '') >= cutoff}
+    events.sort(key=lambda e: (e['status'] != 'изменился текст', not e['ukraine_context'],
+                               '19 апреля 2027' not in e['signals']))
     return document_checks, events, formats, deferred, versions
 
 
@@ -904,12 +1138,15 @@ def check_sources(now):
     since = max('2026-09-01', (now.date() - timedelta(days=90)).isoformat())
     jobs = [
         ('Federal Register', 'Federal Register API', federal_register, (term, since))
-        for term in ('Ukraine temporary protected status', 'Ukraine employment authorization')
+        for term in ('Ukraine temporary protected status', 'Ukraine employment authorization',
+                     '"employment eligibility verification"', '"automatic extension" "employment authorization"')
     ]
     jobs += [
         ('Public Inspection', 'Public Inspection', public_inspection, ()),
         ('Federal Register', 'GovInfo / GPO', govinfo_register, (now.date(),)),
     ]
+    slot = now.toordinal() * 4 + now.hour // 6
+    jobs += [(group, 'Карта сайта', sitemap, (group, url, slot)) for group, url in SITEMAPS]
     jobs += [('Федеральные суды', 'RSS федерального суда', court_feed, (url,)) for url in COURT_FEEDS]
     jobs += [(group, name, official_page, (group, name, urls)) for group, name, urls in PAGES]
     jobs += [(group, f'Bing Web — {query}', web_search, (group, query, 'Bing Web'))
@@ -939,6 +1176,16 @@ def run_url():
         return f'https://github.com/{repository}/actions/runs/{run_id}'
     return ''
 
+def show_edits(item):
+    lines = []
+    for edit in item.get('edits', []):
+        lines.append('  - **' + md(edit['topic']) + '**')
+        if edit['old']:
+            lines.append('    - Раньше в выборке — ' + md(edit['old']))
+        if edit['new']:
+            lines.append('    - Сейчас в выборке — ' + md(edit['new']))
+    return lines
+
 def render(result):
     attempts = [item for check in result['checks'] for item in check['attempts']]
     count_ok = sum(item['ok'] for item in attempts)
@@ -948,7 +1195,9 @@ def render(result):
              f'Новые записи **{len(result["findings"])}**. Изменённые страницы **{len(result["changes"])}**.', '']
     formats = result['document_formats']
     lines += [f'Извлечён текст из **{sum(formats.values())}** документов, включая **{formats.get("PDF", 0)} PDF**.',
-              f'Впервые прочитанные или изменившиеся тематические документы **{len(result["document_events"])}**.', '']
+              f'Изменился текст ранее прочитанных документов **{sum(e["status"] == "изменился текст" for e in result["document_events"])}**. '
+              f'Впервые прочитаны документы или другие копии **{sum(e["status"] != "изменился текст" for e in result["document_events"])}**.', '',
+              f'В очереди на чтение или повторную попытку **{result["pending_count"]}** ссылок.', '']
     if result['ocr_pages']:
         lines += [f'С помощью OCR распознано страниц **{result["ocr_pages"]}**.', '']
     if result['skipped_searches']:
@@ -982,12 +1231,17 @@ def render(result):
         date_label = f' · дата в реестре {date}' if date else ''
         lines.append(f'- [{md(item["title"])}](<{mdurl(item["url"])}>) · {item["category"]} · '
                      f'{item["kind"]} · {item["status"]}{date_label}.')
+        if not item['ukraine_context']:
+            lines.append('  - Связь с Украиной по соседним словам не установлена. Применимость нужно проверить.')
+        lines += show_edits(item)
         if item['ocr'].get('recognized'):
             lines.append('  - В тексте есть фрагменты OCR. Даты из таких фрагментов нужно сверять со сканом.')
         for topic, excerpts in item['signals'].items():
             lines.append(f'  - **{topic}.** {md(excerpts[0])}')
         for date, context in item['date_mentions'][:3]:
             lines.append(f'  - **Дата в тексте {md(date)}.** {md(context)}')
+    if len(result['document_events']) > 20:
+        lines.append(f'Ещё {len(result["document_events"])-20} документов в [истории](HISTORY.jsonl).')
     if not result['document_events']:
         lines.append('В проверенных текстах новых тематических документов или изменений не обнаружено.')
     lines += ['', 'Дата первого чтения может отличаться от даты публикации. '
@@ -1000,10 +1254,11 @@ def render(result):
         lines.append('Изменений среди полученных страниц с предыдущей версией не обнаружено.')
     for item in result['changes']:
         lines.append(f'- [{md(item["title"])}](<{mdurl(item["url"])}>) · {item["category"]}')
+        lines += show_edits(item)
         updated = item['changed_signals']
         if updated:
             lines.append('  - Изменились фрагменты по темам ' + ', '.join(updated) + '.')
-        else:
+        elif not item.get('edits'):
             lines.append('  - Изменился текст за пределами отслеживаемых фрагментов.')
     lines += ['', '## Фрагменты по ключевым темам', '']
     for item in result['focus_pages']:
@@ -1055,7 +1310,8 @@ def run(directory=BASE):
                            if page['signals'].get(key) != previous['signals'].get(key)]
                 changes.append({'url': url, 'title': page['title'], 'category': page['category'],
                                 'changed_signals': sorted(changed), 'before': previous['signals'],
-                                'after': page['signals']})
+                                'after': page['signals'],
+                                'edits': excerpt_changes(signal_snapshot(previous), signal_snapshot(page))})
             if page['signals'] and (
                     '19 апреля 2027' in page['signals'] or check.name in (
                         'USCIS — TPS Ukraine', 'E-Verify — уведомление по Украине',
@@ -1063,8 +1319,9 @@ def run(directory=BASE):
                 focus_pages.append({'url': url, **page})
             pages[url] = page
     current_pages = {url for check in checks for url in check.pages}
+    queue = old.get('pending_documents', {})
     document_checks, document_events, formats, deferred, versions = scan_documents(
-        checks, current_pages, old.get('document_versions', {}), now.isoformat()
+        checks, current_pages, old.get('document_versions', {}), now.isoformat(), queue
     )
     findings = sorted((item for key, item in found.items() if key not in seen and item['url'] not in seen),
                       key=lambda item: (item['date_signal'], date_key(item['published']), item['title']),
@@ -1088,7 +1345,7 @@ def run(directory=BASE):
                    for p in all_checks],
         'ocr_pages': sum(probe.ocr_pages for probe in document_checks),
         'skipped_searches': sum(bool(probe.skipped) for probe in checks),
-        'changes': changes, 'focus_pages': focus_pages,
+        'changes': changes, 'focus_pages': focus_pages, 'pending_count': len(queue),
         'document_events': document_events, 'document_formats': formats, 'documents_deferred': deferred,
     }
     report = render(result)
@@ -1096,7 +1353,7 @@ def run(directory=BASE):
     with history_path.open('a', encoding='utf-8') as handle:
         handle.write(json.dumps(result, ensure_ascii=False, separators=(',', ':')) + '\n')
     save_atomic(state_path, json.dumps({
-        'schema_version': 5, 'last_run': now.isoformat(),
+        'schema_version': 6, 'pending_documents': queue, 'last_run': now.isoformat(),
         'seen_ids': sorted(seen | found.keys()), 'pages': pages, 'document_versions': versions,
     }, ensure_ascii=False, indent=2) + '\n')
     print('\n'.join(report.splitlines()[:9]))
