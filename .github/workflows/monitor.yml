@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: '33 0,6,12,18 * * *'
       timezone: America/Los_Angeles
+    - cron: '45 0,6,12,18 * * *'
+      timezone: America/Los_Angeles
 
 permissions:
   contents: write
@@ -19,7 +21,11 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.repository.default_branch }}
+      - name: Нужен ли поиск за текущий период
+        id: gate
+        run: python3 -c 'import monitor; monitor.schedule_gate()'
       - name: Подготовка чтения PDF и OCR
+        if: steps.gate.outputs.scan == 'true'
         continue-on-error: true
         run: |
           if ! command -v pdftotext >/dev/null || ! tesseract --list-langs | grep -qx eng; then
@@ -29,8 +35,10 @@ jobs:
           pdftotext -v
           tesseract --list-langs
       - name: Проверка программы
+        if: steps.gate.outputs.scan == 'true'
         run: python3 -m unittest -v
       - name: Поиск и проверка источников
+        if: steps.gate.outputs.scan == 'true'
         id: scan
         continue-on-error: true
         run: python3 monitor.py
