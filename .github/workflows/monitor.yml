@@ -1,0 +1,43 @@
+name: TPS Ukraine и EAD
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '33 0,6,12,18 * * *'
+      timezone: America/Los_Angeles
+
+permissions:
+  contents: write
+concurrency:
+  group: tps-ukraine-monitor-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Проверка программы
+        run: python3 -m unittest -v
+      - name: Поиск и проверка источников
+        id: scan
+        continue-on-error: true
+        run: python3 monitor.py
+      - name: Сохранение отчёта и истории
+        if: steps.scan.outcome == 'success' || steps.scan.outcome == 'failure'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- state.json LATEST_REPORT.md HISTORY.jsonl
+          git diff --cached --quiet && exit 0
+          git commit -m 'Обновить журнал мониторинга TPS Ukraine'
+          for attempt in 1 2 3; do
+            git push && exit 0
+            git pull --rebase || exit 1
+          done
+          exit 1
+      - name: Статус мониторинга
+        if: always() && steps.scan.outcome == 'failure'
+        run: exit 1
