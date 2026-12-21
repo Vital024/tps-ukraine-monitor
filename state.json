@@ -12,7 +12,7 @@
       "priority": 4,
       "alternates": [],
       "topical": false,
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-06T13:21:55.901839-08:00",
       "modified": ""
     },
@@ -60,81 +60,6 @@
       "modified": "2026-06-11",
       "last_seen": "2026-12-21T00:50:24.494661-08:00",
       "queued_since": "2026-12-12T00:44:28.523694-08:00"
-    },
-    "https://www.uscis.gov/archive/completing-form-i-9-for-employees-with-extended-work-authorization-under-daca": {
-      "title": "completing form i 9 for employees with extended work authorization under daca",
-      "url": "https://www.uscis.gov/archive/completing-form-i-9-for-employees-with-extended-work-authorization-under-daca",
-      "published": "",
-      "source": "Карта сайта — USCIS",
-      "category": "Официальные документы и сообщения",
-      "id": "https://www.uscis.gov/archive/completing-form-i-9-for-employees-with-extended-work-authorization-under-daca",
-      "date_signal": false,
-      "priority": 5,
-      "alternates": [],
-      "topical": false,
-      "modified": "2024-05-17",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
-      "queued_since": "2026-12-15T00:43:05.237554-08:00"
-    },
-    "https://www.uscis.gov/archive/ded-for-liberia-reinstated-eads-extended-through-june-30-2022": {
-      "title": "ded for liberia reinstated eads extended through june 30 2022",
-      "url": "https://www.uscis.gov/archive/ded-for-liberia-reinstated-eads-extended-through-june-30-2022",
-      "published": "",
-      "source": "Карта сайта — USCIS",
-      "category": "Официальные документы и сообщения",
-      "id": "https://www.uscis.gov/archive/ded-for-liberia-reinstated-eads-extended-through-june-30-2022",
-      "date_signal": false,
-      "priority": 5,
-      "alternates": [],
-      "topical": false,
-      "modified": "2024-05-17",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
-      "queued_since": "2026-12-15T00:43:05.237554-08:00"
-    },
-    "https://www.uscis.gov/archive/tps-for-syria-eads-automatically-extended-through-march-28-2022": {
-      "title": "tps for syria eads automatically extended through march 28 2022",
-      "url": "https://www.uscis.gov/archive/tps-for-syria-eads-automatically-extended-through-march-28-2022",
-      "published": "",
-      "source": "Карта сайта — USCIS",
-      "category": "Официальные документы и сообщения",
-      "id": "https://www.uscis.gov/archive/tps-for-syria-eads-automatically-extended-through-march-28-2022",
-      "date_signal": false,
-      "priority": 5,
-      "alternates": [],
-      "topical": false,
-      "modified": "2024-11-18",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
-      "queued_since": "2026-12-15T00:43:05.237554-08:00"
-    },
-    "https://www.uscis.gov/es/archivo/tps-for-south-sudan-redesignated-and-extended-for-18-months-eads-automatically-extended-through-nov": {
-      "title": "tps for south sudan redesignated and extended for 18 months eads automatically extended through nov",
-      "url": "https://www.uscis.gov/es/archivo/tps-for-south-sudan-redesignated-and-extended-for-18-months-eads-automatically-extended-through-nov",
-      "published": "",
-      "source": "Карта сайта — USCIS",
-      "category": "Официальные документы и сообщения",
-      "id": "https://www.uscis.gov/es/archivo/tps-for-south-sudan-redesignated-and-extended-for-18-months-eads-automatically-extended-through-nov",
-      "date_signal": false,
-      "priority": 5,
-      "alternates": [],
-      "topical": false,
-      "modified": "2025-02-18",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
-      "queued_since": "2026-12-15T00:43:05.237554-08:00"
-    },
-    "https://www.uscis.gov/archive/uscis-updates-guidelines-on-maximum-validity-periods-for-new-employment-authorization-documents-for": {
-      "title": "uscis updates guidelines on maximum validity periods for new employment authorization documents for",
-      "url": "https://www.uscis.gov/archive/uscis-updates-guidelines-on-maximum-validity-periods-for-new-employment-authorization-documents-for",
-      "published": "",
-      "source": "Карта сайта — USCIS",
-      "category": "Официальные документы и сообщения",
-      "id": "https://www.uscis.gov/archive/uscis-updates-guidelines-on-maximum-validity-periods-for-new-employment-authorization-documents-for",
-      "date_signal": false,
-      "priority": 5,
-      "alternates": [],
-      "topical": false,
-      "modified": "2025-02-10",
-      "last_seen": "2026-12-20T18:46:39.459483-08:00",
-      "queued_since": "2026-12-15T06:46:26.029153-08:00"
     },
     "https://www.uscis.gov/archive/dont-let-your-work-permit-expire-follow-these-daca-renewal-tips": {
       "title": "dont let your work permit expire follow these daca renewal tips",
@@ -301,21 +226,6 @@
       "last_seen": "2026-12-21T00:50:24.494661-08:00",
       "queued_since": "2026-12-15T12:51:19.919890-08:00"
     },
-    "https://www.uscis.gov/archive/dhs-extends-tps-for-syria-and-re-designates-syria-for-tps-for-18-months-automatically-extends-eads": {
-      "title": "dhs extends tps for syria and re designates syria for tps for 18 months automatically extends eads",
-      "url": "https://www.uscis.gov/archive/dhs-extends-tps-for-syria-and-re-designates-syria-for-tps-for-18-months-automatically-extends-eads",
-      "published": "",
-      "source": "Карта сайта — USCIS",
-      "category": "Официальные документы и сообщения",
-      "id": "https://www.uscis.gov/archive/dhs-extends-tps-for-syria-and-re-designates-syria-for-tps-for-18-months-automatically-extends-eads",
-      "date_signal": false,
-      "priority": 5,
-      "alternates": [],
-      "topical": false,
-      "modified": "2024-05-17",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
-      "queued_since": "2026-12-15T12:51:19.919890-08:00"
-    },
     "https://www.uscis.gov/save/current-user-agencies/news-alerts/final-rule-published-increasing-automatic-extension-period-of-employment-authorization-andor-eads": {
       "title": "final rule published increasing automatic extension period of employment authorization andor eads",
       "url": "https://www.uscis.gov/save/current-user-agencies/news-alerts/final-rule-published-increasing-automatic-extension-period-of-employment-authorization-andor-eads",
@@ -323,36 +233,6 @@
       "source": "Карта сайта — USCIS",
       "category": "Официальные документы и сообщения",
       "id": "https://www.uscis.gov/save/current-user-agencies/news-alerts/final-rule-published-increasing-automatic-extension-period-of-employment-authorization-andor-eads",
-      "date_signal": false,
-      "priority": 3,
-      "alternates": [],
-      "topical": false,
-      "modified": "2025-03-05",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
-      "queued_since": "2026-12-15T12:51:19.919890-08:00"
-    },
-    "https://www.uscis.gov/i-9-central/form-i-9-related-news/temporary-protected-status-tps-for-el-salvador-extended-for-18-months-certain-eads-automatically": {
-      "title": "temporary protected status tps for el salvador extended for 18 months certain eads automatically",
-      "url": "https://www.uscis.gov/i-9-central/form-i-9-related-news/temporary-protected-status-tps-for-el-salvador-extended-for-18-months-certain-eads-automatically",
-      "published": "",
-      "source": "Карта сайта — USCIS",
-      "category": "Официальные документы и сообщения",
-      "id": "https://www.uscis.gov/i-9-central/form-i-9-related-news/temporary-protected-status-tps-for-el-salvador-extended-for-18-months-certain-eads-automatically",
-      "date_signal": false,
-      "priority": 3,
-      "alternates": [],
-      "topical": false,
-      "modified": "2025-03-05",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
-      "queued_since": "2026-12-15T12:51:19.919890-08:00"
-    },
-    "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/se-extiende-el-estatus-de-proteccion-temporal-tps-para-el-salvador-por-18-meses-ciertos-ead-se": {
-      "title": "se extiende el estatus de proteccion temporal tps para el salvador por 18 meses ciertos ead se",
-      "url": "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/se-extiende-el-estatus-de-proteccion-temporal-tps-para-el-salvador-por-18-meses-ciertos-ead-se",
-      "published": "",
-      "source": "Карта сайта — USCIS",
-      "category": "Официальные документы и сообщения",
-      "id": "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/se-extiende-el-estatus-de-proteccion-temporal-tps-para-el-salvador-por-18-meses-ciertos-ead-se",
       "date_signal": false,
       "priority": 3,
       "alternates": [],
@@ -374,66 +254,6 @@
       "topical": false,
       "modified": "2025-03-05",
       "last_seen": "2026-12-17T18:47:22.092675-08:00",
-      "queued_since": "2026-12-15T12:51:19.919890-08:00"
-    },
-    "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/se-extiende-el-estatus-de-proteccion-temporal-tps-para-sudan-por-18-meses-ciertos-ead-se-extienden": {
-      "title": "se extiende el estatus de proteccion temporal tps para sudan por 18 meses ciertos ead se extienden",
-      "url": "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/se-extiende-el-estatus-de-proteccion-temporal-tps-para-sudan-por-18-meses-ciertos-ead-se-extienden",
-      "published": "",
-      "source": "Карта сайта — USCIS",
-      "category": "Официальные документы и сообщения",
-      "id": "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/se-extiende-el-estatus-de-proteccion-temporal-tps-para-sudan-por-18-meses-ciertos-ead-se-extienden",
-      "date_signal": false,
-      "priority": 3,
-      "alternates": [],
-      "topical": false,
-      "modified": "2025-03-05",
-      "last_seen": "2026-12-17T18:47:22.092675-08:00",
-      "queued_since": "2026-12-15T12:51:19.919890-08:00"
-    },
-    "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/se-extiende-el-estatus-de-proteccion-temporal-tps-para-ucrania-por-18-meses-ciertos-ead-se-extienden": {
-      "title": "se extiende el estatus de proteccion temporal tps para ucrania por 18 meses ciertos ead se extienden",
-      "url": "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/se-extiende-el-estatus-de-proteccion-temporal-tps-para-ucrania-por-18-meses-ciertos-ead-se-extienden",
-      "published": "",
-      "source": "Карта сайта — USCIS",
-      "category": "Официальные документы и сообщения",
-      "id": "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/se-extiende-el-estatus-de-proteccion-temporal-tps-para-ucrania-por-18-meses-ciertos-ead-se-extienden",
-      "date_signal": false,
-      "priority": 3,
-      "alternates": [],
-      "topical": false,
-      "modified": "2025-03-05",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
-      "queued_since": "2026-12-15T12:51:19.919890-08:00"
-    },
-    "https://www.uscis.gov/save/current-user-agencies/news-alerts/ded-for-certain-hong-kong-residents-extended-and-expanded-eads-extended-through-feb-5-2027": {
-      "title": "ded for certain hong kong residents extended and expanded eads extended through feb 5 2027",
-      "url": "https://www.uscis.gov/save/current-user-agencies/news-alerts/ded-for-certain-hong-kong-residents-extended-and-expanded-eads-extended-through-feb-5-2027",
-      "published": "",
-      "source": "Карта сайта — USCIS",
-      "category": "Официальные документы и сообщения",
-      "id": "https://www.uscis.gov/save/current-user-agencies/news-alerts/ded-for-certain-hong-kong-residents-extended-and-expanded-eads-extended-through-feb-5-2027",
-      "date_signal": false,
-      "priority": 3,
-      "alternates": [],
-      "topical": false,
-      "modified": "2025-04-04",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
-      "queued_since": "2026-12-15T12:51:19.919890-08:00"
-    },
-    "https://www.uscis.gov/save/current-user-agencies/news-alerts/secretary-of-homeland-security-announces-termination-of-temporary-protected-status-for-lebanon-eads": {
-      "title": "secretary of homeland security announces termination of temporary protected status for lebanon eads",
-      "url": "https://www.uscis.gov/save/current-user-agencies/news-alerts/secretary-of-homeland-security-announces-termination-of-temporary-protected-status-for-lebanon-eads",
-      "published": "",
-      "source": "Карта сайта — USCIS",
-      "category": "Официальные документы и сообщения",
-      "id": "https://www.uscis.gov/save/current-user-agencies/news-alerts/secretary-of-homeland-security-announces-termination-of-temporary-protected-status-for-lebanon-eads",
-      "date_signal": false,
-      "priority": 3,
-      "alternates": [],
-      "topical": false,
-      "modified": "2026-12-14",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
       "queued_since": "2026-12-15T12:51:19.919890-08:00"
     },
     "https://www.uscis.gov/archive/special-note-for-individuals-who-received-ead-cards-with-incorrect-expiration-dates": {
@@ -553,7 +373,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2020-06-27",
-      "last_seen": "2026-12-20T18:46:39.459483-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-16T00:51:51.901132-08:00"
     },
     "https://www.uscis.gov/archive-alerts/employment-authorization-document-ead-validity-extended-for-tps-el-salvador-beneficiaries": {
@@ -568,7 +388,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2020-06-22",
-      "last_seen": "2026-12-20T18:46:39.459483-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-16T00:51:51.901132-08:00"
     },
     "https://www.uscis.gov/archive/dhs-publishes-federal-register-notice-extending-temporary-protected-status-for-ukraine": {
@@ -583,7 +403,7 @@
       "alternates": [],
       "topical": true,
       "modified": "2025-02-12",
-      "last_seen": "2026-12-20T18:46:39.459483-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-16T00:51:51.901132-08:00"
     },
     "https://www.uscis.gov/i-9-central/form-i-9-related-news/policy-related-news-archive/update-on-temporary-protected-status-for-ukraine-release-aug-14-2026": {
@@ -838,7 +658,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2020-06-22",
-      "last_seen": "2026-12-20T18:46:39.459483-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-16T06:47:53.570421-08:00"
     },
     "https://www.e-verify.gov/about-e-verify/whats-new/e-verify-guidance-for-employers-and-employees-now-available": {
@@ -852,7 +672,7 @@
       "priority": 4,
       "alternates": [],
       "topical": false,
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-16T06:47:53.570421-08:00",
       "modified": ""
     },
@@ -867,7 +687,7 @@
       "priority": 4,
       "alternates": [],
       "topical": false,
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-16T12:46:07.032535-08:00"
     },
     "https://www.uscis.gov/i-9-central/form-i-9-documents-for-current-tps-beneficiaries-of-honduras": {
@@ -1017,7 +837,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2024-06-20",
-      "last_seen": "2026-12-20T18:46:39.459483-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-16T18:47:48.299506-08:00"
     },
     "https://www.uscis.gov/sites/default/files/document/foia/Temporary_Protected_Status_Employment_Authorization_Document_processing-Senator_Shaheen.pdf": {
@@ -1272,7 +1092,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2023-10-26",
-      "last_seen": "2026-12-20T18:46:39.459483-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T00:45:07.068834-08:00"
     },
     "https://www.uscis.gov/newsroom/news-releases/uscis-increases-automatic-extension-of-certain-employment-authorization-documents-to-improve-access": {
@@ -1287,7 +1107,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2024-04-04",
-      "last_seen": "2026-12-20T18:46:39.459483-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T00:45:07.068834-08:00"
     },
     "https://www.e-verify.gov/about-e-verify/whats-new/tps-for-lebanon-extended-for-6-months-eads-automatically-extended-through": {
@@ -1301,7 +1121,7 @@
       "priority": 3,
       "alternates": [],
       "topical": false,
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T00:45:07.068834-08:00",
       "modified": ""
     },
@@ -1317,7 +1137,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2024-05-31",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T00:45:07.068834-08:00"
     },
     "https://www.e-verify.gov/faq/my-employees-employment-authorization-has-expired-should-i-create-a-case-in-e-verify-for-this": {
@@ -1332,7 +1152,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2023-08-18",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T00:45:07.068834-08:00"
     },
     "https://www.e-verify.gov/faq/my-employees-form-i-766-employment-authorization-document-ead-is-about-to-expire-and-they-do": {
@@ -1347,7 +1167,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2023-08-18",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T00:45:07.068834-08:00"
     },
     "https://www.e-verify.gov/faq/will-the-three-day-requirement-for-completing-a-form-i-9-be-relaxed-or-extended": {
@@ -1362,7 +1182,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2023-08-18",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T00:45:07.068834-08:00"
     },
     "https://www.uscis.gov/sites/default/files/document/foia/EAD_expiration_for_Haitians_with_TSP_-_Eugene.pdf": {
@@ -1377,7 +1197,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2020-06-22",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T06:44:11.550192-08:00"
     },
     "https://www.uscis.gov/sites/default/files/document/data/I-821_TPS_Current_Approved_Individuals_with_a_Valid_I-765_EAD_A12_or_C19_Classification_by_Beneficiary_State_and_Country_of_Citizenship_as_of_July_16_2018.pdf": {
@@ -1392,7 +1212,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2020-06-22",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T06:44:11.550192-08:00"
     },
     "https://www.uscis.gov/sites/default/files/document/outreach-engagements/TPS_EAD%20Executive%20Summary%20FINAL.pdf": {
@@ -1407,7 +1227,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2020-08-15",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T06:44:11.550192-08:00"
     },
     "https://www.uscis.gov/sites/default/files/document/outreach-engagements/TPS_EAD%20Invite.pdf": {
@@ -1422,7 +1242,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2020-08-15",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T06:44:11.550192-08:00"
     },
     "https://www.uscis.gov/sites/default/files/document/foia/Automatic_Extension_of_DACA_Employment_Authorization_Documents-Melaku.pdf": {
@@ -1437,7 +1257,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2022-03-28",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T06:44:11.550192-08:00"
     },
     "https://www.uscis.gov/save/whats-new/ded-for-liberia-reinstated-eads-extended-through-june-30-2022": {
@@ -1496,7 +1316,7 @@
       "priority": 3,
       "alternates": [],
       "topical": false,
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T06:44:11.550192-08:00"
     },
     "https://www.uscis.gov/archive/secretary-mayorkas-designates-ukraine-for-temporary-protected-status-for-18-months": {
@@ -1511,7 +1331,7 @@
       "alternates": [],
       "topical": true,
       "modified": "2025-03-05",
-      "last_seen": "2026-12-20T18:46:39.459483-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T12:48:57.404150-08:00"
     },
     "https://www.uscis.gov/archive/dhs-announces-registration-process-for-temporary-protected-status-for-ukraine-and-sudan": {
@@ -1526,7 +1346,7 @@
       "alternates": [],
       "topical": true,
       "modified": "2025-04-23",
-      "last_seen": "2026-12-20T18:46:39.459483-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T12:48:57.404150-08:00"
     },
     "https://www.uscis.gov/archive/secretary-mayorkas-extends-and-redesignates-temporary-protected-status-for-ukraine": {
@@ -1541,7 +1361,7 @@
       "alternates": [],
       "topical": true,
       "modified": "2026-08-21",
-      "last_seen": "2026-12-20T18:46:39.459483-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T12:48:57.404150-08:00"
     },
     "https://www.uscis.gov/archive/certain-renewal-applicants-for-employment-authorization-to-receive-automatic-180-day-extension": {
@@ -1556,7 +1376,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2026-10-23",
-      "last_seen": "2026-12-20T18:46:39.459483-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T12:48:57.404150-08:00"
     },
     "https://www.uscis.gov/sites/default/files/document/foia/EAD_expiration_for_Haitians_with_TSP_-_Representative_Diaz-Balart.pdf": {
@@ -1571,7 +1391,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2020-06-22",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T12:48:57.404150-08:00"
     },
     "https://www.uscis.gov/sites/default/files/document/foia/EAD_expiration_for_Haitians_with_TSP_-_Senator_Nelson.pdf": {
@@ -1586,7 +1406,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2020-06-22",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T12:48:57.404150-08:00"
     },
     "https://www.e-verify.gov/keywords-list-page?topic_id=576": {
@@ -1600,7 +1420,7 @@
       "priority": 4,
       "alternates": [],
       "topical": false,
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T12:48:57.404150-08:00"
     },
     "https://www.uscis.gov/i-9-central/form-i-9-acceptable-documents": {
@@ -1750,7 +1570,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2026-10-08",
-      "last_seen": "2026-12-20T18:46:39.459483-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T18:47:22.092675-08:00"
     },
     "https://www.uscis.gov/newsroom/alerts/uscis-increases-employment-authorization-document-validity-period-for-certain-categories": {
@@ -1765,7 +1585,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2026-09-25",
-      "last_seen": "2026-12-20T18:46:39.459483-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T18:47:22.092675-08:00"
     },
     "https://www.e-verify.gov/about-e-verify/whats-new/secretary-of-homeland-security-announces-termination-of-temporary-0": {
@@ -1779,7 +1599,7 @@
       "priority": 3,
       "alternates": [],
       "topical": false,
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T18:47:22.092675-08:00",
       "modified": ""
     },
@@ -1794,9 +1614,9 @@
       "priority": 3,
       "alternates": [],
       "topical": false,
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-17T18:47:22.092675-08:00",
-      "modified": "2026-12-17"
+      "modified": ""
     },
     "https://www.uscis.gov/i-9-central/form-i-9-acceptable-documents/employment-authorization-extensions": {
       "title": "employment authorization extensions",
@@ -1929,9 +1749,8 @@
       "priority": 3,
       "alternates": [],
       "topical": false,
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
-      "queued_since": "2026-12-18T00:40:00.660098-08:00",
-      "modified": "2026-08-11"
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
+      "queued_since": "2026-12-18T00:40:00.660098-08:00"
     },
     "https://www.uscis.gov/save/current-user-agencies/news-alerts/save-status-change-report-now-includes-category-c08-c09-and-tps-eads": {
       "title": "save status change report now includes category c08 c09 and tps eads",
@@ -2229,9 +2048,8 @@
       "priority": 3,
       "alternates": [],
       "topical": false,
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
-      "queued_since": "2026-12-18T12:50:26.994953-08:00",
-      "modified": "2026-07-07"
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
+      "queued_since": "2026-12-18T12:50:26.994953-08:00"
     },
     "https://www.uscis.gov/i-9-central/form-i-9-resources/handbook-for-employers-m-274/50-automatic-extensions-of-employment-authorization-andor-employment-authorization-documents-eads-in/52-how-to-complete-form-i-9-for-eads-automatically-extended-based-on-a-pending-form-i-765": {
       "title": "Previous",
@@ -2244,9 +2062,8 @@
       "priority": 3,
       "alternates": [],
       "topical": false,
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
-      "queued_since": "2026-12-18T12:50:26.994953-08:00",
-      "modified": "2026-07-07"
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
+      "queued_since": "2026-12-18T12:50:26.994953-08:00"
     },
     "https://www.uscis.gov/es/central-i-9/recursos-sobre-el-formulario-i-9/manual-para-empleadores-m-274/50-extensiones-automaticas-de-autorizacion-de-empleo-yo-documentos-de-autorizacion-de-empleo-ead-en/52-guia-archivada-aumento-temporal-de-la-extension-automatica-de-los-ead-de-180": {
       "title": "52 guia archivada aumento temporal de la extension automatica de los ead de 180",
@@ -2844,7 +2661,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2026-03-16",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-19T12:46:20.841025-08:00"
     },
     "https://www.e-verify.gov/tps-for-somalia-extended-for-18-months-employment-authorization-documents-automatically-extended": {
@@ -2859,7 +2676,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2026-03-16",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-19T18:49:35.582473-08:00"
     },
     "https://www.e-verify.gov/form-i-9-documents-for-current-tps-beneficiaries-of-syria": {
@@ -2874,7 +2691,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2026-03-16",
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-19T18:49:35.582473-08:00"
     },
     "https://www.uscis.gov/i-9-central/form-i-9-related-news/policy-related-news-archive/completing-form-i-9-for-sudan-or-nicaragua-tps-beneficiaries-whose-eads-were-extended-until-april-2": {
@@ -3429,7 +3246,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2025-11-13",
-      "last_seen": "2026-12-20T18:46:39.459483-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-20T12:50:46.334771-08:00"
     },
     "https://www.uscis.gov/archive/employment-authorization-document-ead-automatic-extension-calculator-archived": {
@@ -3444,7 +3261,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2025-08-12",
-      "last_seen": "2026-12-20T18:46:39.459483-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-20T12:50:46.334771-08:00"
     },
     "https://www.uscis.gov/es/archivo/extension-automatica-del-documento-de-autorizacion-de-empleo-ead": {
@@ -3728,8 +3545,9 @@
       "priority": 3,
       "alternates": [],
       "topical": false,
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
-      "queued_since": "2026-12-20T18:46:39.459483-08:00"
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
+      "queued_since": "2026-12-20T18:46:39.459483-08:00",
+      "modified": "2025-08-28"
     },
     "https://www.uscis.gov/archive/uscis-increases-automatic-extension-period-of-work-permits-for-certain-applicants": {
       "title": "uscis increases automatic extension period of work permits for certain applicants",
@@ -3743,7 +3561,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2025-05-08",
-      "last_seen": "2026-12-20T18:46:39.459483-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-20T18:46:39.459483-08:00"
     },
     "https://www.uscis.gov/es/archivo/calculador-de-la-extension-automatica-del-documento-de-autorizacion-de-empleo-ead": {
@@ -3758,7 +3576,7 @@
       "alternates": [],
       "topical": false,
       "modified": "2025-08-12",
-      "last_seen": "2026-12-20T18:46:39.459483-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-20T18:46:39.459483-08:00"
     },
     "https://www.uscis.gov/archive/certain-eads-for-tps-syria-automatically-extended-through-sept-24-2022": {
@@ -3877,9 +3695,9 @@
       "priority": 3,
       "alternates": [],
       "topical": false,
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-21T00:50:24.494661-08:00",
-      "modified": "2026-12-14"
+      "modified": ""
     },
     "https://www.e-verify.gov/about-e-verify/whats-new/secretary-of-homeland-security-announces-termination-of-temporary": {
       "title": "Secretary of Homeland Security Announces Termination of Temporary Protected Status for Lebanon, EADs Expire Feb. 12, 2027",
@@ -3892,13 +3710,28 @@
       "priority": 3,
       "alternates": [],
       "topical": false,
-      "last_seen": "2026-12-21T00:50:24.494661-08:00",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
       "queued_since": "2026-12-21T00:50:24.494661-08:00",
       "modified": ""
+    },
+    "https://www.uscis.gov/archive/uscis-to-continue-processing-applications-for-employment-authorization-extension-requests-despite": {
+      "title": "uscis to continue processing applications for employment authorization extension requests despite",
+      "url": "https://www.uscis.gov/archive/uscis-to-continue-processing-applications-for-employment-authorization-extension-requests-despite",
+      "published": "",
+      "source": "Карта сайта — USCIS",
+      "category": "Официальные документы и сообщения",
+      "id": "https://www.uscis.gov/archive/uscis-to-continue-processing-applications-for-employment-authorization-extension-requests-despite",
+      "date_signal": false,
+      "priority": 5,
+      "alternates": [],
+      "topical": false,
+      "modified": "2025-03-05",
+      "last_seen": "2026-12-21T06:49:09.217414-08:00",
+      "queued_since": "2026-12-21T06:49:09.217414-08:00"
     }
   },
   "last_core_ok": true,
-  "last_run": "2026-12-21T00:50:24.494661-08:00",
+  "last_run": "2026-12-21T06:49:09.217414-08:00",
   "seen_ids": [
     "fr:2026-20955",
     "fr:2026-23924",
@@ -4700,184 +4533,6 @@
       "verified_url": "https://www.federalregister.gov/documents/full_text/text/2023/08/21/2023-17872.txt",
       "last_attempt": "2026-12-14T12:46:11.706776-08:00"
     },
-    "https://www.uscis.gov/archive/public-comment-period-for-form-i-9-extension-open-until-may-31-2022": {
-      "copies": {
-        "https://www.uscis.gov/archive/public-comment-period-for-form-i-9-extension-open-until-may-31-2022": {
-          "sha256": "32733b9e8a20700611d9e3a85af1ffd3d2c44cf2c9028cd94a85ff144fb26050",
-          "relevant": true,
-          "snapshot": {
-            "Form I-9": [
-              "Public Comment Period for Form I-9 Extension Open Until May 31, 2022 Alert Type warning Archived Content The information on this page",
-              "nvite public comments on its proposed extension and revisions to Form I-9, Employment Eligibility Verification , before it expires on Oct. 31. DHS is proposing Form I-9 be e",
-              "ty Verification , before it expires on Oct. 31. DHS is proposing Form I-9 be extended and revised as follows: Compress Sections 1 and 2 from two pages to one page to reduce",
-              "in 3 years of the date of the initial execution of an employee's Form I-9. Employers would only print and use the supplement as needed, further reducing paper use and storag"
-            ],
-            "Упоминания сроков": [
-              "Public Comment Period for Form I-9 Extension Open Until May 31, 2022 Alert Type warning Archived Content The information on this page is out of date. However,"
-            ]
-          },
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
-          "category": "Официальные документы и сообщения"
-        }
-      },
-      "verified_url": "https://www.uscis.gov/archive/public-comment-period-for-form-i-9-extension-open-until-may-31-2022",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
-    },
-    "https://www.uscis.gov/archive/uscis-to-continue-processing-applications-for-employment-authorization-extension-requests-despite": {
-      "copies": {
-        "https://www.uscis.gov/archive/uscis-to-continue-processing-applications-for-employment-authorization-extension-requests-despite": {
-          "sha256": "34c8ed959a6f56dc0b6febe4331bf78fb4db9e4f10b11f352062ec74ecd9e19d",
-          "relevant": true,
-          "snapshot": {},
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
-          "category": "Официальные документы и сообщения"
-        }
-      },
-      "verified_url": "https://www.uscis.gov/archive/uscis-to-continue-processing-applications-for-employment-authorization-extension-requests-despite",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
-    },
-    "https://www.uscis.gov/archive/certain-eads-for-tps-somalia-automatically-extended-through-sept-12-2022": {
-      "copies": {
-        "https://www.uscis.gov/archive/certain-eads-for-tps-somalia-automatically-extended-through-sept-12-2022": {
-          "sha256": "9fa58809bc166679d8308875a4dbcb3b927094e57041a332a5c1034423144fb7",
-          "relevant": true,
-          "snapshot": {
-            "EAD A12/C19": [
-              "Certain EADs for TPS Somalia Automatically Extended through Sept. 12, 2022 Alert Type warning Archived Content T",
-              "nded the validity of certain Employment Authorization Documents (EADs) with a Category Code of A12 or C19 issued under Temporary Protected Status (TPS) for Somalia throu",
-              "mployment Authorization Documents (EADs) with a Category Code of A12 or C19 issued under Temporary Protected Status (TPS) for Somalia through Sept. 12, 2022. Completing",
-              "nt Authorization Documents (EADs) with a Category Code of A12 or C19 issued under Temporary Protected Status (TPS) for Somalia through Sept. 12, 2022. Completing Form I"
-            ],
-            "Form I-9": [
-              "cted Status (TPS) for Somalia through Sept. 12, 2022. Completing Form I-9 For Form I-9, Employment Eligibility Verification, TPS Somalia beneficiaries may present an EAD wit",
-              "TPS) for Somalia through Sept. 12, 2022. Completing Form I-9 For Form I-9, Employment Eligibility Verification, TPS Somalia beneficiaries may present an EAD with a Category",
-              "in Section 2 under List A. You must reverify these employees on Form I-9 before they start work on Sept. 13, 2022. Find more details about this automatic extension on the T",
-              "TPS designation for Somalia page and instructions for completing Form I-9 on the I-9 Central TPS page . Last Reviewed/Updated: 03/18/2022 Was this page helpful? Yes No This"
-            ],
-            "Упоминания сроков": [
-              "Certain EADs for TPS Somalia Automatically Extended through Sept. 12, 2022 Alert Type warning Archived Content The information on this page is out of date. However,",
-              "sents an EAD with a Category of A12 or C19 and a Card Expires date of Sept. 17, 2021; March 17, 2020; or Sept. 17, 2018, you should enter Sept. 12, 2022, as the new expiratio",
-              "h a Category of A12 or C19 and a Card Expires date of Sept. 17, 2021; March 17, 2020; or Sept. 17, 2018, you should enter Sept. 12, 2022, as the new expiration date of the au",
-              "or C19 and a Card Expires date of Sept. 17, 2021; March 17, 2020; or Sept. 17, 2018, you should enter Sept. 12, 2022, as the new expiration date of the automatically extende",
-              "u must reverify these employees on Form I-9 before they start work on Sept. 13, 2022. Find more details about this automatic extension on the TPS designation for Somalia page"
-            ]
-          },
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
-          "category": "Официальные документы и сообщения"
-        }
-      },
-      "verified_url": "https://www.uscis.gov/archive/certain-eads-for-tps-somalia-automatically-extended-through-sept-12-2022",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
-    },
-    "https://www.uscis.gov/archive/tps-for-somalia-extended-and-somalia-redesignated-for-tps-for-18-months-eads-automatically-extended": {
-      "copies": {
-        "https://www.uscis.gov/archive/tps-for-somalia-extended-and-somalia-redesignated-for-tps-for-18-months-eads-automatically-extended": {
-          "sha256": "59863822578064047fb5c6af64a1a1142a6a7fc75e291c2deddeec1eaa0a06f1",
-          "relevant": true,
-          "snapshot": {
-            "EAD A12/C19": [
-              "Somalia Extended and Somalia Redesignated for TPS for 18 Months; EADs Automatically Extended Through March 16, 2022 Alert Type warning Archived Content The information o",
-              "tion under the redesignation of Somalia for TPS and apply for an EAD. Given the time frames for processing TPS re-registration applications, USCIS has automatically ext",
-              "nded the validity of certain Employment Authorization Documents (EADs) issued under the TPS designation for Somalia through March 16, 2022. Completing Form I-9 To comple",
-              "ility Verification, for TPS Somalia beneficiaries who present an EAD with a Category Code of A12 or C19 and a Card Expires date of Sept. 17, 2021, enter March 16, 2022,"
-            ],
-            "Form I-9": [
-              "e TPS designation for Somalia through March 16, 2022. Completing Form I-9 To complete or update Form I-9, Employment Eligibility Verification, for TPS Somalia beneficiaries",
-              "hrough March 16, 2022. Completing Form I-9 To complete or update Form I-9, Employment Eligibility Verification, for TPS Somalia beneficiaries who present an EAD with a Categ",
-              "as the new expiration date of the automatically extended EAD on Form I-9. You must reverify these employees before they start work on March 17, 2022. Find more details abou",
-              "xtension on the TPS Somalia page and instructions for completing Form I-9 on the I-9 Central TPS page. Last Reviewed/Updated: 07/21/2021 Was this page helpful? Yes No This p"
-            ],
-            "Упоминания сроков": [
-              "designated for TPS for 18 Months; EADs Automatically Extended Through March 16, 2022 Alert Type warning Archived Content The information on this page is out of date. However,",
-              "ted Status (TPS) for Somalia and redesignated Somalia for TPS through March 17, 2023. Current beneficiaries who want to maintain their status must re-register July 22, 2021 t",
-              "an EAD with a Category Code of A12 or C19 and a Card Expires date of Sept. 17, 2021, enter March 16, 2022, as the new expiration date of the automatically extended EAD on Fo",
-              "Form I-9. You must reverify these employees before they start work on March 17, 2022. Find more details about this extension on the TPS Somalia page and instructions for comp"
-            ]
-          },
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
-          "category": "Официальные документы и сообщения"
-        }
-      },
-      "verified_url": "https://www.uscis.gov/archive/tps-for-somalia-extended-and-somalia-redesignated-for-tps-for-18-months-eads-automatically-extended",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
-    },
-    "https://www.uscis.gov/archive/tps-for-south-sudan-redesignated-and-extended-for-18-months-eads-automatically-extended-through-nov": {
-      "copies": {
-        "https://www.uscis.gov/archive/tps-for-south-sudan-redesignated-and-extended-for-18-months-eads-automatically-extended-through-nov": {
-          "sha256": "aee81c8b16245748bbfa2e1bd43c614d2695515e040f7dcc718e03e7f10e9815",
-          "relevant": true,
-          "snapshot": {
-            "EAD A12/C19": [
-              "TPS for South Sudan Redesignated and Extended for 18 Months; EADs Automatically Extended Through Nov. 1, 2022 Alert Type warning Archived Content The information on",
-              "under the redesignation for TPS for South Sudan and apply for an EAD. Given the time frames for processing TPS re-registration applications, USCIS has automatically ext",
-              "nded the validity of certain Employment Authorization Documents (EADs) issued under the TPS designation for South Sudan through Nov. 1, 2022. Completing Form I-9 To comp",
-              "y Verification, for TPS South Sudan beneficiaries who present an EAD with a Category Code of A12 or C19 and a Card Expires date of May 2, 2022, enter Nov. 1, 2022, as t"
-            ],
-            "Form I-9": [
-              "TPS designation for South Sudan through Nov. 1, 2022. Completing Form I-9 To complete or update Form I-9, Employment Eligibility Verification, for TPS South Sudan beneficiar",
-              "through Nov. 1, 2022. Completing Form I-9 To complete or update Form I-9, Employment Eligibility Verification, for TPS South Sudan beneficiaries who present an EAD with a C",
-              "as the new expiration date of the automatically extended EAD on Form I-9. You must reverify these employees before they start work on Nov. 2, 2022. Find more details about",
-              "designation for South Sudan page and instructions for completing Form I-9 on the I-9 Central TPS page . Last Reviewed/Updated: 03/04/2022 Was this page helpful? Yes No This"
-            ],
-            "Упоминания сроков": [
-              "nated and Extended for 18 Months; EADs Automatically Extended Through Nov. 1, 2022 Alert Type warning Archived Content The information on this page is out of date. However,",
-              "redesignated Temporary Protected Status (TPS) for South Sudan through Nov. 3, 2023. Current beneficiaries who want to maintain their status must re-register March 3, 2022 t",
-              "an EAD with a Category Code of A12 or C19 and a Card Expires date of May 2, 2022, enter Nov. 1, 2022, as the new expiration date of the automatically extended EAD on Form",
-              "Form I-9. You must reverify these employees before they start work on Nov. 2, 2022. Find more details about this extension on the TPS designation for South Sudan page and i"
-            ]
-          },
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
-          "category": "Официальные документы и сообщения"
-        }
-      },
-      "verified_url": "https://www.uscis.gov/archive/tps-for-south-sudan-redesignated-and-extended-for-18-months-eads-automatically-extended-through-nov",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
-    },
-    "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/extension-y-ampliacion-de-la-ded-para-ciertos-residentes-de-hong-ead-extendidos-hasta-el-5-de": {
-      "copies": {
-        "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/extension-y-ampliacion-de-la-ded-para-ciertos-residentes-de-hong-ead-extendidos-hasta-el-5-de": {
-          "sha256": "597b7e886b43ca6d7889dd9275fcfea9cc8d4c367a9d00de6b49f7a2c34799a5",
-          "relevant": false,
-          "snapshot": {},
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
-          "category": "Официальные документы и сообщения"
-        }
-      },
-      "verified_url": "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/extension-y-ampliacion-de-la-ded-para-ciertos-residentes-de-hong-ead-extendidos-hasta-el-5-de",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
-    },
-    "https://www.uscis.gov/i-9-central/form-i-9-related-news/ded-for-certain-hong-kong-residents-extended-and-expanded-eads-extended-through-feb-5-2027": {
-      "copies": {
-        "https://www.uscis.gov/i-9-central/form-i-9-related-news/ded-for-certain-hong-kong-residents-extended-and-expanded-eads-extended-through-feb-5-2027": {
-          "sha256": "887c0d0824f47f21aa7bcc4d87c87c173d9f8cf14c9217e5afe96daefc8d5b4c",
-          "relevant": true,
-          "snapshot": {
-            "EAD A12/C19": [
-              "DED for Certain Hong Kong Residents Extended and Expanded, EADs Extended through Feb. 5, 2027 A memorandum on DED was issued on Jan. 15, 2025, deferring through Fe",
-              "the validity of DED-related Employment Authorization Documents (EADs) with Card Expires dates of Feb. 5, 2023, or Feb. 5, 2025, and a Category of A11. Covered aliens ma",
-              ", and a Category of A11. Covered aliens may also apply for a new EAD that will be valid through Feb. 5, 2027. Completing Form I-9 When completing or updating Form I-9,",
-              "orm I-9, Employment Eligibility Verification, if your employee’s EAD has an expiration date of Feb. 5, 2023, Feb. 5, 2025, or Feb. 5, 2027, and states A11 under Categor"
-            ],
-            "Form I-9": [
-              "or a new EAD that will be valid through Feb. 5, 2027. Completing Form I-9 When completing or updating Form I-9, Employment Eligibility Verification, if your employee’s EAD h",
-              "gh Feb. 5, 2027. Completing Form I-9 When completing or updating Form I-9, Employment Eligibility Verification, if your employee’s EAD has an expiration date of Feb. 5, 2023",
-              "5, 2027, you must reverify this employee’s work authorization on Form I-9. Find more details on DED for Hong Kong on DED Covered Country – Certain Hong Kong Residents and in",
-              "ry – Certain Hong Kong Residents and instructions for completing Form I-9 on the Temporary Protected Status and Deferred Enforced Departure page . Last Reviewed/Updated: 04/"
-            ],
-            "Упоминания сроков": [
-              "tain Hong Kong Residents Extended and Expanded, EADs Extended through Feb. 5, 2027 A memorandum on DED was issued on Jan. 15, 2025, deferring through Feb. 5, 2027, the remo",
-              "EADs Extended through Feb. 5, 2027 A memorandum on DED was issued on Jan. 15, 2025, deferring through Feb. 5, 2027, the removal of certain eligible Hong Kong residents who",
-              "Employment Authorization Documents (EADs) with Card Expires dates of Feb. 5, 2023, or Feb. 5, 2025, and a Category of A11. Covered aliens may also apply for a new EAD that",
-              "rization Documents (EADs) with Card Expires dates of Feb. 5, 2023, or Feb. 5, 2025, and a Category of A11. Covered aliens may also apply for a new EAD that will be valid th"
-            ]
-          },
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
-          "category": "Официальные документы и сообщения"
-        }
-      },
-      "verified_url": "https://www.uscis.gov/i-9-central/form-i-9-related-news/ded-for-certain-hong-kong-residents-extended-and-expanded-eads-extended-through-feb-5-2027",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
-    },
     "https://www.federalregister.gov/documents/2025/10/30/2025-19702/removal-of-the-automatic-extension-of-employment-authorization-documents": {
       "copies": {
         "https://www.federalregister.gov/documents/full_text/xml/2025/10/30/2025-19702.xml": {
@@ -4912,33 +4567,6 @@
       "verified_url": "https://www.federalregister.gov/documents/full_text/xml/2025/10/30/2025-19702.xml",
       "last_attempt": "2026-12-14T18:49:38.331896-08:00"
     },
-    "https://www.uscis.gov/archive/tps-for-yemen-re-designated-and-extended-for-18-months-eads-automatically-extended-through-march-2": {
-      "copies": {
-        "https://www.uscis.gov/archive/tps-for-yemen-re-designated-and-extended-for-18-months-eads-automatically-extended-through-march-2": {
-          "sha256": "faeae94cfcb1310647af6def16d86070ebe8237aacd143b9566062f07da3a77a",
-          "relevant": true,
-          "snapshot": {
-            "EAD A12/C19": [
-              "TPS for Yemen Re-Designated and Extended for 18 Months; EADs Automatically Extended Through March 2, 2022 Alert Type warning Archived Content The information on",
-              "PS for Yemen and apply for an Employment Authorization Document (EAD) between July 9, 2021 and March 3, 2023. Given the time frames for processing TPS re-registration a",
-              "cations, USCIS has automatically extended through March 2, 2022, EADs issued under the TPS designation for Yemen that contain an expiration date of Sept. 3, 2021. TPS be",
-              "xpiration date of Sept. 3, 2021. TPS beneficiaries presenting an EAD referenced in this Federal Register notice do not need to show any other document, such as a Form I"
-            ],
-            "Упоминания сроков": [
-              "nated and Extended for 18 Months; EADs Automatically Extended Through March 2, 2022 Alert Type warning Archived Content The information on this page is out of date. However,",
-              "nated Temporary Protected Status (TPS) for Yemen for 18 months , from Sept. 4, 2021, through March 3, 2023. Current beneficiaries who want to maintain their status must re-r",
-              "ed Status (TPS) for Yemen for 18 months , from Sept. 4, 2021, through March 3, 2023. Current beneficiaries who want to maintain their status must re-register July 9, 2021 th",
-              "emen and apply for an Employment Authorization Document (EAD) between July 9, 2021 and March 3, 2023. Given the time frames for processing TPS re-registration applications,",
-              "nder the TPS designation for Yemen that contain an expiration date of Sept. 3, 2021. TPS beneficiaries presenting an EAD referenced in this Federal Register notice do not ne"
-            ]
-          },
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
-          "category": "Официальные документы и сообщения"
-        }
-      },
-      "verified_url": "https://www.uscis.gov/archive/tps-for-yemen-re-designated-and-extended-for-18-months-eads-automatically-extended-through-march-2",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
-    },
     "https://www.uscis.gov/es/archivo/tps-for-south-sudan-redesignated-and-extended-for-18-months-eads-automatically-extended-through-nov": {
       "copies": {
         "https://www.uscis.gov/es/archivo/tps-for-south-sudan-redesignated-and-extended-for-18-months-eads-automatically-extended-through-nov": {
@@ -4961,12 +4589,12 @@
               "nated and Extended for 18 Months; EADs Automatically Extended Through Nov. 1, 2022 Tipo de Alerta advertencia Contenido de Archivo Esta sección contiene información que ya"
             ]
           },
-          "read_at": "2026-12-14T18:49:38.331896-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         }
       },
       "verified_url": "https://www.uscis.gov/es/archivo/tps-for-south-sudan-redesignated-and-extended-for-18-months-eads-automatically-extended-through-nov",
-      "last_attempt": "2026-12-14T18:49:38.331896-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.uscis.gov/archive/uscis-updates-guidelines-on-maximum-validity-periods-for-new-employment-authorization-documents-for": {
       "copies": {
@@ -4984,12 +4612,12 @@
               "fore, new and renewed EADs issued for impacted categories on or after Feb. 7, 2022, will reflect the updated validity periods. EADs issued before Feb. 7, 2022, are not affe"
             ]
           },
-          "read_at": "2026-12-14T18:49:38.331896-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         }
       },
       "verified_url": "https://www.uscis.gov/archive/uscis-updates-guidelines-on-maximum-validity-periods-for-new-employment-authorization-documents-for",
-      "last_attempt": "2026-12-14T18:49:38.331896-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.uscis.gov/archive/tps-for-syria-eads-automatically-extended-through-march-28-2022": {
       "copies": {
@@ -5014,12 +4642,12 @@
               "u must reverify these employees on Form I-9 before they start work on March 29, 2022. Find more details about this automatic extension on the TPS designation for Syria page a"
             ]
           },
-          "read_at": "2026-12-14T18:49:38.331896-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         }
       },
       "verified_url": "https://www.uscis.gov/archive/tps-for-syria-eads-automatically-extended-through-march-28-2022",
-      "last_attempt": "2026-12-14T18:49:38.331896-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.uscis.gov/archive/completing-form-i-9-for-employees-with-extended-work-authorization-under-daca": {
       "copies": {
@@ -5038,12 +4666,12 @@
               "Document (EAD) with Category code of C33 that was issued on or after July 28, 2020, along with an I-797 Extension Notice issued by USCIS that shows a one-year extension of"
             ]
           },
-          "read_at": "2026-12-14T18:49:38.331896-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         }
       },
       "verified_url": "https://www.uscis.gov/archive/completing-form-i-9-for-employees-with-extended-work-authorization-under-daca",
-      "last_attempt": "2026-12-14T18:49:38.331896-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.uscis.gov/archive/ded-for-liberia-reinstated-eads-extended-through-june-30-2022": {
       "copies": {
@@ -5068,12 +4696,12 @@
               "Documents (EADs) with a printed expiration date of March 30, 2020, or Jan. 10, 2021, through June 30, 2022. Completing Form I-9 When you complete or update Form I-9, Employm"
             ]
           },
-          "read_at": "2026-12-14T18:49:38.331896-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         }
       },
       "verified_url": "https://www.uscis.gov/archive/ded-for-liberia-reinstated-eads-extended-through-june-30-2022",
-      "last_attempt": "2026-12-14T18:49:38.331896-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.uscis.gov/save/current-user-agencies/news-alerts/ded-for-certain-hong-kong-residents-extended-and-expanded-eads-extended-through-feb-5-2027": {
       "copies": {
@@ -5094,12 +4722,12 @@
               "rization Documents (EADs) with Card Expires dates of Feb. 5, 2023, or Feb. 5, 2025, and a Category of A11. Covered aliens may also apply for a new EAD that will be valid th"
             ]
           },
-          "read_at": "2026-12-15T00:43:05.237554-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         }
       },
       "verified_url": "https://www.uscis.gov/save/current-user-agencies/news-alerts/ded-for-certain-hong-kong-residents-extended-and-expanded-eads-extended-through-feb-5-2027",
-      "last_attempt": "2026-12-15T00:43:05.237554-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://public-inspection.federalregister.gov/2026-25482.pdf": {
       "copies": {
@@ -5127,32 +4755,6 @@
       "verified_url": "https://public-inspection.federalregister.gov/2026-25507.pdf",
       "last_attempt": "2026-12-15T00:43:05.237554-08:00"
     },
-    "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/noticias-archivadas-relacionadas-con-el-formulario-i-9/extendido-el-tps-para-el-libano-por-seis-meses-ciertos-ead-se-han-extendido-automaticamente-hasta-el": {
-      "copies": {
-        "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/noticias-archivadas-relacionadas-con-el-formulario-i-9/extendido-el-tps-para-el-libano-por-seis-meses-ciertos-ead-se-han-extendido-automaticamente-hasta-el": {
-          "sha256": "9a6b9aa87f08f408b3aeb2593e7f603f335beeea566ce76631a07fb9dc4dccdb",
-          "relevant": true,
-          "snapshot": {
-            "EAD A12/C19": [
-              "Extendido el TPS para el Líbano por seis Meses; Ciertos EAD se han Extendido Automáticamente Hasta el 27 de Noviembre de 2026 La designación de el Líbano para",
-              "2026 la validez de ciertos Documentos de Autorización de Empleo (EAD) emitidos bajo la designación de TPS para el Líbano. Cómo Completar el Formulario I-9 Para completa",
-              "mpleo, para beneficiarios de TPS para el Líbano que presenten un EAD con un código de categoría A12 o C19 y una fecha de caducidad de la tarjeta del 27 de mayo de 2026,",
-              "S para el Líbano que presenten un EAD con un código de categoría A12 o C19 y una fecha de caducidad de la tarjeta del 27 de mayo de 2026, ingrese el 27 de noviembre de"
-            ],
-            "Form I-9": [
-              "designación de TPS para el Líbano. Cómo Completar el Formulario I-9 Para completar o actualizar el Formulario I-9, Verificación de Elegibilidad de Empleo, para benefic",
-              "etar el Formulario I-9 Para completar o actualizar el Formulario I-9, Verificación de Elegibilidad de Empleo, para beneficiarios de TPS para el Líbano que presenten un",
-              "de caducidad del EAD extendido automáticamente en el Formulario I-9. Debe volver a verificar a estos empleados antes de que comiencen a trabajar el 28 de noviembre de",
-              "PS Líbano y las instrucciones sobre cómo completar el Formulario I-9 en la página de TPS en Central I-9 . Última Revisión/Actualización: 05/29/2026 ¿Fue útil esta págin"
-            ]
-          },
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
-          "category": "Официальные документы и сообщения"
-        }
-      },
-      "verified_url": "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/noticias-archivadas-relacionadas-con-el-formulario-i-9/extendido-el-tps-para-el-libano-por-seis-meses-ciertos-ead-se-han-extendido-automaticamente-hasta-el",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
-    },
     "https://www.uscis.gov/save/current-user-agencies/news-alerts/secretary-of-homeland-security-announces-termination-of-temporary-protected-status-for-lebanon-eads": {
       "copies": {
         "https://www.uscis.gov/save/current-user-agencies/news-alerts/secretary-of-homeland-security-announces-termination-of-temporary-protected-status-for-lebanon-eads": {
@@ -5171,12 +4773,12 @@
               "th a category A12 or C19 and a Card Expires date of Nov. 27, 2026, or May 27, 2026, issued under a prior TPS designation of Lebanon are now valid through Feb. 12, 2027. TPS"
             ]
           },
-          "read_at": "2026-12-15T00:43:05.237554-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         }
       },
       "verified_url": "https://www.uscis.gov/save/current-user-agencies/news-alerts/secretary-of-homeland-security-announces-termination-of-temporary-protected-status-for-lebanon-eads",
-      "last_attempt": "2026-12-15T00:43:05.237554-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.uscis.gov/archive/dhs-extends-tps-for-syria-and-re-designates-syria-for-tps-for-18-months-automatically-extends-eads": {
       "copies": {
@@ -5203,12 +4805,12 @@
               "Form I-9. You must reverify these employees before they start work on Sept. 28, 2021. Find more details about this extension on the TPS designation for Syria page and instruc"
             ]
           },
-          "read_at": "2026-12-15T00:43:05.237554-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         }
       },
       "verified_url": "https://www.uscis.gov/archive/dhs-extends-tps-for-syria-and-re-designates-syria-for-tps-for-18-months-automatically-extends-eads",
-      "last_attempt": "2026-12-15T00:43:05.237554-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.uscis.gov/archive/extension-of-validity-of-certain-forms-i-797-due-to-continued-employment-authorization-document-ead": {
       "copies": {
@@ -5355,12 +4957,12 @@
               "PS para El Salvador e instrucciones para completar el Formulario I-9 en la página de TPS de Central I-9. Última Revisión/Actualización: 01/17/2025 ¿Fue útil esta página"
             ]
           },
-          "read_at": "2026-12-15T06:46:26.029153-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         }
       },
       "verified_url": "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/se-extiende-el-estatus-de-proteccion-temporal-tps-para-el-salvador-por-18-meses-ciertos-ead-se",
-      "last_attempt": "2026-12-15T06:46:26.029153-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/se-extiende-el-estatus-de-proteccion-temporal-tps-para-sudan-por-18-meses-ciertos-ead-se-extienden": {
       "copies": {
@@ -5383,10 +4985,30 @@
           },
           "read_at": "2026-12-15T06:46:26.029153-08:00",
           "category": "Официальные документы и сообщения"
+        },
+        "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/noticias-archivadas-relacionadas-con-el-formulario-i-9/se-extiende-el-estatus-de-proteccion-temporal-tps-para-sudan-por-18-meses-ciertos-ead-se-extienden": {
+          "sha256": "384c9916f6bbdf70c2b168cc82cb795ca24ad2d1e0b8c9e8ce150ccde4a2e9fd",
+          "relevant": true,
+          "snapshot": {
+            "EAD A12/C19": [
+              "us de Protección Temporal (TPS) para Sudán por 18 Meses; Ciertos EAD se Extienden Automáticamente Hasta el 19 de Abril de 2026 Tipo de Alerta advertencia Contenido de A",
+              "nero de 2025 y el 18 de marzo de 2025, y pueden solicitar nuevos EAD. Dados los plazos para procesar la reinscripción al TPS y las solicitudes de renovación de EAD, USC",
+              "cesar la reinscripción al TPS y las solicitudes de renovación de EAD, USCIS ha extendido automáticamente hasta el 19 de abril de 2026 la validez de ciertos EAD con fech",
+              "tomáticamente hasta el 19 de abril de 2026 la validez de ciertos EAD con fecha de vencimiento de la tarjeta del 19 de abril de 2025, 30 de junio de 2024, 31 de diciembr"
+            ],
+            "Form I-9": [
+              "bajo la designación TPS para Sudán. Cómo Completar el Formulario I-9 Para completar o actualizar el Formulario I-9, Verificación de Elegibilidad de Empleo, para los ben",
+              "etar el Formulario I-9 Para completar o actualizar el Formulario I-9, Verificación de Elegibilidad de Empleo, para los beneficiarios del TPS de Sudán, consulte las guía",
+              "ro Federal en “¿Cómo completamos mi empleador y yo el Formulario I-9 usando mi EAD extendido automáticamente para un nuevo trabajo?”. Encuentre más detalles sobre esta",
+              "n de TPS para Sudán e instrucciones para completar el Formulario I-9 en la página de TPS de Central I-9. Última Revisión/Actualización: 01/17/2025 ¿Fue útil esta página"
+            ]
+          },
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
+          "category": "Официальные документы и сообщения"
         }
       },
-      "verified_url": "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/se-extiende-el-estatus-de-proteccion-temporal-tps-para-sudan-por-18-meses-ciertos-ead-se-extienden",
-      "last_attempt": "2026-12-15T06:46:26.029153-08:00"
+      "verified_url": "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/noticias-archivadas-relacionadas-con-el-formulario-i-9/se-extiende-el-estatus-de-proteccion-temporal-tps-para-sudan-por-18-meses-ciertos-ead-se-extienden",
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/se-extiende-el-estatus-de-proteccion-temporal-tps-para-ucrania-por-18-meses-ciertos-ead-se-extienden": {
       "copies": {
@@ -5407,12 +5029,12 @@
               "de TPS para Ucrania e instrucciones para completar el Formulario I-9 en la página de TPS de Central I-9. Última Revisión/Actualización: 01/17/2025 ¿Fue útil esta página"
             ]
           },
-          "read_at": "2026-12-15T06:46:26.029153-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         }
       },
       "verified_url": "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/se-extiende-el-estatus-de-proteccion-temporal-tps-para-ucrania-por-18-meses-ciertos-ead-se-extienden",
-      "last_attempt": "2026-12-15T06:46:26.029153-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.uscis.gov/i-9-central/form-i-9-related-news/temporary-protected-status-tps-for-el-salvador-extended-for-18-months-certain-eads-automatically": {
       "copies": {
@@ -5441,12 +5063,12 @@
               "er the TPS designation for El Salvador with a “Card Expires” date of: March 9, 2025; June 30, 2024; Dec. 31, 2022; Oct. 4, 2021; Jan. 4, 2021; Jan. 2, 2020; Sept. 9, 2019; o"
             ]
           },
-          "read_at": "2026-12-15T06:46:26.029153-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         }
       },
       "verified_url": "https://www.uscis.gov/i-9-central/form-i-9-related-news/temporary-protected-status-tps-for-el-salvador-extended-for-18-months-certain-eads-automatically",
-      "last_attempt": "2026-12-15T06:46:26.029153-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.uscis.gov/i-9-central/form-i-9-related-news/temporary-protected-status-tps-for-sudan-extended-for-18-months-certain-eads-automatically-extended": {
       "copies": {
@@ -12310,6 +11932,237 @@
       "verified_url": "https://www.uscis.gov/archive/certain-eads-for-tps-syria-automatically-extended-through-sept-24-2022",
       "last_attempt": "2026-12-20T18:46:39.459483-08:00"
     },
+    "https://www.uscis.gov/archive/public-comment-period-for-form-i-9-extension-open-until-may-31-2022": {
+      "copies": {
+        "https://www.uscis.gov/archive/public-comment-period-for-form-i-9-extension-open-until-may-31-2022": {
+          "sha256": "32733b9e8a20700611d9e3a85af1ffd3d2c44cf2c9028cd94a85ff144fb26050",
+          "relevant": true,
+          "snapshot": {
+            "Form I-9": [
+              "Public Comment Period for Form I-9 Extension Open Until May 31, 2022 Alert Type warning Archived Content The information on this page",
+              "nvite public comments on its proposed extension and revisions to Form I-9, Employment Eligibility Verification , before it expires on Oct. 31. DHS is proposing Form I-9 be e",
+              "ty Verification , before it expires on Oct. 31. DHS is proposing Form I-9 be extended and revised as follows: Compress Sections 1 and 2 from two pages to one page to reduce",
+              "in 3 years of the date of the initial execution of an employee's Form I-9. Employers would only print and use the supplement as needed, further reducing paper use and storag"
+            ],
+            "Упоминания сроков": [
+              "Public Comment Period for Form I-9 Extension Open Until May 31, 2022 Alert Type warning Archived Content The information on this page is out of date. However,"
+            ]
+          },
+          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "category": "Официальные документы и сообщения"
+        }
+      },
+      "verified_url": "https://www.uscis.gov/archive/public-comment-period-for-form-i-9-extension-open-until-may-31-2022",
+      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+    },
+    "https://www.uscis.gov/archive/uscis-to-continue-processing-applications-for-employment-authorization-extension-requests-despite": {
+      "copies": {
+        "https://www.uscis.gov/archive/uscis-to-continue-processing-applications-for-employment-authorization-extension-requests-despite": {
+          "sha256": "34c8ed959a6f56dc0b6febe4331bf78fb4db9e4f10b11f352062ec74ecd9e19d",
+          "relevant": true,
+          "snapshot": {},
+          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "category": "Официальные документы и сообщения"
+        }
+      },
+      "verified_url": "https://www.uscis.gov/archive/uscis-to-continue-processing-applications-for-employment-authorization-extension-requests-despite",
+      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+    },
+    "https://www.uscis.gov/archive/certain-eads-for-tps-somalia-automatically-extended-through-sept-12-2022": {
+      "copies": {
+        "https://www.uscis.gov/archive/certain-eads-for-tps-somalia-automatically-extended-through-sept-12-2022": {
+          "sha256": "9fa58809bc166679d8308875a4dbcb3b927094e57041a332a5c1034423144fb7",
+          "relevant": true,
+          "snapshot": {
+            "EAD A12/C19": [
+              "Certain EADs for TPS Somalia Automatically Extended through Sept. 12, 2022 Alert Type warning Archived Content T",
+              "nded the validity of certain Employment Authorization Documents (EADs) with a Category Code of A12 or C19 issued under Temporary Protected Status (TPS) for Somalia throu",
+              "mployment Authorization Documents (EADs) with a Category Code of A12 or C19 issued under Temporary Protected Status (TPS) for Somalia through Sept. 12, 2022. Completing",
+              "nt Authorization Documents (EADs) with a Category Code of A12 or C19 issued under Temporary Protected Status (TPS) for Somalia through Sept. 12, 2022. Completing Form I"
+            ],
+            "Form I-9": [
+              "cted Status (TPS) for Somalia through Sept. 12, 2022. Completing Form I-9 For Form I-9, Employment Eligibility Verification, TPS Somalia beneficiaries may present an EAD wit",
+              "TPS) for Somalia through Sept. 12, 2022. Completing Form I-9 For Form I-9, Employment Eligibility Verification, TPS Somalia beneficiaries may present an EAD with a Category",
+              "in Section 2 under List A. You must reverify these employees on Form I-9 before they start work on Sept. 13, 2022. Find more details about this automatic extension on the T",
+              "TPS designation for Somalia page and instructions for completing Form I-9 on the I-9 Central TPS page . Last Reviewed/Updated: 03/18/2022 Was this page helpful? Yes No This"
+            ],
+            "Упоминания сроков": [
+              "Certain EADs for TPS Somalia Automatically Extended through Sept. 12, 2022 Alert Type warning Archived Content The information on this page is out of date. However,",
+              "sents an EAD with a Category of A12 or C19 and a Card Expires date of Sept. 17, 2021; March 17, 2020; or Sept. 17, 2018, you should enter Sept. 12, 2022, as the new expiratio",
+              "h a Category of A12 or C19 and a Card Expires date of Sept. 17, 2021; March 17, 2020; or Sept. 17, 2018, you should enter Sept. 12, 2022, as the new expiration date of the au",
+              "or C19 and a Card Expires date of Sept. 17, 2021; March 17, 2020; or Sept. 17, 2018, you should enter Sept. 12, 2022, as the new expiration date of the automatically extende",
+              "u must reverify these employees on Form I-9 before they start work on Sept. 13, 2022. Find more details about this automatic extension on the TPS designation for Somalia page"
+            ]
+          },
+          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "category": "Официальные документы и сообщения"
+        }
+      },
+      "verified_url": "https://www.uscis.gov/archive/certain-eads-for-tps-somalia-automatically-extended-through-sept-12-2022",
+      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+    },
+    "https://www.uscis.gov/archive/tps-for-somalia-extended-and-somalia-redesignated-for-tps-for-18-months-eads-automatically-extended": {
+      "copies": {
+        "https://www.uscis.gov/archive/tps-for-somalia-extended-and-somalia-redesignated-for-tps-for-18-months-eads-automatically-extended": {
+          "sha256": "59863822578064047fb5c6af64a1a1142a6a7fc75e291c2deddeec1eaa0a06f1",
+          "relevant": true,
+          "snapshot": {
+            "EAD A12/C19": [
+              "Somalia Extended and Somalia Redesignated for TPS for 18 Months; EADs Automatically Extended Through March 16, 2022 Alert Type warning Archived Content The information o",
+              "tion under the redesignation of Somalia for TPS and apply for an EAD. Given the time frames for processing TPS re-registration applications, USCIS has automatically ext",
+              "nded the validity of certain Employment Authorization Documents (EADs) issued under the TPS designation for Somalia through March 16, 2022. Completing Form I-9 To comple",
+              "ility Verification, for TPS Somalia beneficiaries who present an EAD with a Category Code of A12 or C19 and a Card Expires date of Sept. 17, 2021, enter March 16, 2022,"
+            ],
+            "Form I-9": [
+              "e TPS designation for Somalia through March 16, 2022. Completing Form I-9 To complete or update Form I-9, Employment Eligibility Verification, for TPS Somalia beneficiaries",
+              "hrough March 16, 2022. Completing Form I-9 To complete or update Form I-9, Employment Eligibility Verification, for TPS Somalia beneficiaries who present an EAD with a Categ",
+              "as the new expiration date of the automatically extended EAD on Form I-9. You must reverify these employees before they start work on March 17, 2022. Find more details abou",
+              "xtension on the TPS Somalia page and instructions for completing Form I-9 on the I-9 Central TPS page. Last Reviewed/Updated: 07/21/2021 Was this page helpful? Yes No This p"
+            ],
+            "Упоминания сроков": [
+              "designated for TPS for 18 Months; EADs Automatically Extended Through March 16, 2022 Alert Type warning Archived Content The information on this page is out of date. However,",
+              "ted Status (TPS) for Somalia and redesignated Somalia for TPS through March 17, 2023. Current beneficiaries who want to maintain their status must re-register July 22, 2021 t",
+              "an EAD with a Category Code of A12 or C19 and a Card Expires date of Sept. 17, 2021, enter March 16, 2022, as the new expiration date of the automatically extended EAD on Fo",
+              "Form I-9. You must reverify these employees before they start work on March 17, 2022. Find more details about this extension on the TPS Somalia page and instructions for comp"
+            ]
+          },
+          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "category": "Официальные документы и сообщения"
+        }
+      },
+      "verified_url": "https://www.uscis.gov/archive/tps-for-somalia-extended-and-somalia-redesignated-for-tps-for-18-months-eads-automatically-extended",
+      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+    },
+    "https://www.uscis.gov/archive/tps-for-south-sudan-redesignated-and-extended-for-18-months-eads-automatically-extended-through-nov": {
+      "copies": {
+        "https://www.uscis.gov/archive/tps-for-south-sudan-redesignated-and-extended-for-18-months-eads-automatically-extended-through-nov": {
+          "sha256": "aee81c8b16245748bbfa2e1bd43c614d2695515e040f7dcc718e03e7f10e9815",
+          "relevant": true,
+          "snapshot": {
+            "EAD A12/C19": [
+              "TPS for South Sudan Redesignated and Extended for 18 Months; EADs Automatically Extended Through Nov. 1, 2022 Alert Type warning Archived Content The information on",
+              "under the redesignation for TPS for South Sudan and apply for an EAD. Given the time frames for processing TPS re-registration applications, USCIS has automatically ext",
+              "nded the validity of certain Employment Authorization Documents (EADs) issued under the TPS designation for South Sudan through Nov. 1, 2022. Completing Form I-9 To comp",
+              "y Verification, for TPS South Sudan beneficiaries who present an EAD with a Category Code of A12 or C19 and a Card Expires date of May 2, 2022, enter Nov. 1, 2022, as t"
+            ],
+            "Form I-9": [
+              "TPS designation for South Sudan through Nov. 1, 2022. Completing Form I-9 To complete or update Form I-9, Employment Eligibility Verification, for TPS South Sudan beneficiar",
+              "through Nov. 1, 2022. Completing Form I-9 To complete or update Form I-9, Employment Eligibility Verification, for TPS South Sudan beneficiaries who present an EAD with a C",
+              "as the new expiration date of the automatically extended EAD on Form I-9. You must reverify these employees before they start work on Nov. 2, 2022. Find more details about",
+              "designation for South Sudan page and instructions for completing Form I-9 on the I-9 Central TPS page . Last Reviewed/Updated: 03/04/2022 Was this page helpful? Yes No This"
+            ],
+            "Упоминания сроков": [
+              "nated and Extended for 18 Months; EADs Automatically Extended Through Nov. 1, 2022 Alert Type warning Archived Content The information on this page is out of date. However,",
+              "redesignated Temporary Protected Status (TPS) for South Sudan through Nov. 3, 2023. Current beneficiaries who want to maintain their status must re-register March 3, 2022 t",
+              "an EAD with a Category Code of A12 or C19 and a Card Expires date of May 2, 2022, enter Nov. 1, 2022, as the new expiration date of the automatically extended EAD on Form",
+              "Form I-9. You must reverify these employees before they start work on Nov. 2, 2022. Find more details about this extension on the TPS designation for South Sudan page and i"
+            ]
+          },
+          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "category": "Официальные документы и сообщения"
+        }
+      },
+      "verified_url": "https://www.uscis.gov/archive/tps-for-south-sudan-redesignated-and-extended-for-18-months-eads-automatically-extended-through-nov",
+      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+    },
+    "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/extension-y-ampliacion-de-la-ded-para-ciertos-residentes-de-hong-ead-extendidos-hasta-el-5-de": {
+      "copies": {
+        "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/extension-y-ampliacion-de-la-ded-para-ciertos-residentes-de-hong-ead-extendidos-hasta-el-5-de": {
+          "sha256": "597b7e886b43ca6d7889dd9275fcfea9cc8d4c367a9d00de6b49f7a2c34799a5",
+          "relevant": false,
+          "snapshot": {},
+          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "category": "Официальные документы и сообщения"
+        }
+      },
+      "verified_url": "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/extension-y-ampliacion-de-la-ded-para-ciertos-residentes-de-hong-ead-extendidos-hasta-el-5-de",
+      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+    },
+    "https://www.uscis.gov/i-9-central/form-i-9-related-news/ded-for-certain-hong-kong-residents-extended-and-expanded-eads-extended-through-feb-5-2027": {
+      "copies": {
+        "https://www.uscis.gov/i-9-central/form-i-9-related-news/ded-for-certain-hong-kong-residents-extended-and-expanded-eads-extended-through-feb-5-2027": {
+          "sha256": "887c0d0824f47f21aa7bcc4d87c87c173d9f8cf14c9217e5afe96daefc8d5b4c",
+          "relevant": true,
+          "snapshot": {
+            "EAD A12/C19": [
+              "DED for Certain Hong Kong Residents Extended and Expanded, EADs Extended through Feb. 5, 2027 A memorandum on DED was issued on Jan. 15, 2025, deferring through Fe",
+              "the validity of DED-related Employment Authorization Documents (EADs) with Card Expires dates of Feb. 5, 2023, or Feb. 5, 2025, and a Category of A11. Covered aliens ma",
+              ", and a Category of A11. Covered aliens may also apply for a new EAD that will be valid through Feb. 5, 2027. Completing Form I-9 When completing or updating Form I-9,",
+              "orm I-9, Employment Eligibility Verification, if your employee’s EAD has an expiration date of Feb. 5, 2023, Feb. 5, 2025, or Feb. 5, 2027, and states A11 under Categor"
+            ],
+            "Form I-9": [
+              "or a new EAD that will be valid through Feb. 5, 2027. Completing Form I-9 When completing or updating Form I-9, Employment Eligibility Verification, if your employee’s EAD h",
+              "gh Feb. 5, 2027. Completing Form I-9 When completing or updating Form I-9, Employment Eligibility Verification, if your employee’s EAD has an expiration date of Feb. 5, 2023",
+              "5, 2027, you must reverify this employee’s work authorization on Form I-9. Find more details on DED for Hong Kong on DED Covered Country – Certain Hong Kong Residents and in",
+              "ry – Certain Hong Kong Residents and instructions for completing Form I-9 on the Temporary Protected Status and Deferred Enforced Departure page . Last Reviewed/Updated: 04/"
+            ],
+            "Упоминания сроков": [
+              "tain Hong Kong Residents Extended and Expanded, EADs Extended through Feb. 5, 2027 A memorandum on DED was issued on Jan. 15, 2025, deferring through Feb. 5, 2027, the remo",
+              "EADs Extended through Feb. 5, 2027 A memorandum on DED was issued on Jan. 15, 2025, deferring through Feb. 5, 2027, the removal of certain eligible Hong Kong residents who",
+              "Employment Authorization Documents (EADs) with Card Expires dates of Feb. 5, 2023, or Feb. 5, 2025, and a Category of A11. Covered aliens may also apply for a new EAD that",
+              "rization Documents (EADs) with Card Expires dates of Feb. 5, 2023, or Feb. 5, 2025, and a Category of A11. Covered aliens may also apply for a new EAD that will be valid th"
+            ]
+          },
+          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "category": "Официальные документы и сообщения"
+        }
+      },
+      "verified_url": "https://www.uscis.gov/i-9-central/form-i-9-related-news/ded-for-certain-hong-kong-residents-extended-and-expanded-eads-extended-through-feb-5-2027",
+      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+    },
+    "https://www.uscis.gov/archive/tps-for-yemen-re-designated-and-extended-for-18-months-eads-automatically-extended-through-march-2": {
+      "copies": {
+        "https://www.uscis.gov/archive/tps-for-yemen-re-designated-and-extended-for-18-months-eads-automatically-extended-through-march-2": {
+          "sha256": "faeae94cfcb1310647af6def16d86070ebe8237aacd143b9566062f07da3a77a",
+          "relevant": true,
+          "snapshot": {
+            "EAD A12/C19": [
+              "TPS for Yemen Re-Designated and Extended for 18 Months; EADs Automatically Extended Through March 2, 2022 Alert Type warning Archived Content The information on",
+              "PS for Yemen and apply for an Employment Authorization Document (EAD) between July 9, 2021 and March 3, 2023. Given the time frames for processing TPS re-registration a",
+              "cations, USCIS has automatically extended through March 2, 2022, EADs issued under the TPS designation for Yemen that contain an expiration date of Sept. 3, 2021. TPS be",
+              "xpiration date of Sept. 3, 2021. TPS beneficiaries presenting an EAD referenced in this Federal Register notice do not need to show any other document, such as a Form I"
+            ],
+            "Упоминания сроков": [
+              "nated and Extended for 18 Months; EADs Automatically Extended Through March 2, 2022 Alert Type warning Archived Content The information on this page is out of date. However,",
+              "nated Temporary Protected Status (TPS) for Yemen for 18 months , from Sept. 4, 2021, through March 3, 2023. Current beneficiaries who want to maintain their status must re-r",
+              "ed Status (TPS) for Yemen for 18 months , from Sept. 4, 2021, through March 3, 2023. Current beneficiaries who want to maintain their status must re-register July 9, 2021 th",
+              "emen and apply for an Employment Authorization Document (EAD) between July 9, 2021 and March 3, 2023. Given the time frames for processing TPS re-registration applications,",
+              "nder the TPS designation for Yemen that contain an expiration date of Sept. 3, 2021. TPS beneficiaries presenting an EAD referenced in this Federal Register notice do not ne"
+            ]
+          },
+          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "category": "Официальные документы и сообщения"
+        }
+      },
+      "verified_url": "https://www.uscis.gov/archive/tps-for-yemen-re-designated-and-extended-for-18-months-eads-automatically-extended-through-march-2",
+      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+    },
+    "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/noticias-archivadas-relacionadas-con-el-formulario-i-9/extendido-el-tps-para-el-libano-por-seis-meses-ciertos-ead-se-han-extendido-automaticamente-hasta-el": {
+      "copies": {
+        "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/noticias-archivadas-relacionadas-con-el-formulario-i-9/extendido-el-tps-para-el-libano-por-seis-meses-ciertos-ead-se-han-extendido-automaticamente-hasta-el": {
+          "sha256": "9a6b9aa87f08f408b3aeb2593e7f603f335beeea566ce76631a07fb9dc4dccdb",
+          "relevant": true,
+          "snapshot": {
+            "EAD A12/C19": [
+              "Extendido el TPS para el Líbano por seis Meses; Ciertos EAD se han Extendido Automáticamente Hasta el 27 de Noviembre de 2026 La designación de el Líbano para",
+              "2026 la validez de ciertos Documentos de Autorización de Empleo (EAD) emitidos bajo la designación de TPS para el Líbano. Cómo Completar el Formulario I-9 Para completa",
+              "mpleo, para beneficiarios de TPS para el Líbano que presenten un EAD con un código de categoría A12 o C19 y una fecha de caducidad de la tarjeta del 27 de mayo de 2026,",
+              "S para el Líbano que presenten un EAD con un código de categoría A12 o C19 y una fecha de caducidad de la tarjeta del 27 de mayo de 2026, ingrese el 27 de noviembre de"
+            ],
+            "Form I-9": [
+              "designación de TPS para el Líbano. Cómo Completar el Formulario I-9 Para completar o actualizar el Formulario I-9, Verificación de Elegibilidad de Empleo, para benefic",
+              "etar el Formulario I-9 Para completar o actualizar el Formulario I-9, Verificación de Elegibilidad de Empleo, para beneficiarios de TPS para el Líbano que presenten un",
+              "de caducidad del EAD extendido automáticamente en el Formulario I-9. Debe volver a verificar a estos empleados antes de que comiencen a trabajar el 28 de noviembre de",
+              "PS Líbano y las instrucciones sobre cómo completar el Formulario I-9 en la página de TPS en Central I-9 . Última Revisión/Actualización: 05/29/2026 ¿Fue útil esta págin"
+            ]
+          },
+          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "category": "Официальные документы и сообщения"
+        }
+      },
+      "verified_url": "https://www.uscis.gov/es/central-i-9/noticias-relacionadas-con-el-formulario-i-9/noticias-archivadas-relacionadas-con-el-formulario-i-9/extendido-el-tps-para-el-libano-por-seis-meses-ciertos-ead-se-han-extendido-automaticamente-hasta-el",
+      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+    },
     "https://www.uscis.gov/save/current-user-agencies/news-alerts/update-on-temporary-protected-status-for-ukraine-release-sept-03-2026": {
       "copies": {
         "https://www.uscis.gov/save/current-user-agencies/news-alerts/update-on-temporary-protected-status-for-ukraine-release-sept-03-2026": {
@@ -12444,12 +12297,12 @@
           "sha256": "9cd0de5093b871f9e639ce71f26e9ba8109f0880620dacd06fc31e46c9ac9d83",
           "relevant": false,
           "snapshot": {},
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         }
       },
       "verified_url": "https://www.uscis.gov/sites/default/files/document/brochures/FDNS_Brochure_Web_V2_508.pdf",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.uscis.gov/sites/default/files/document/legal-docs/Delegation_to_USCIS_for_LE_Authorities_15006_1_1.pdf": {
       "copies": {
@@ -12457,15 +12310,15 @@
           "sha256": "0e8b767a0cc1772cd3ace66cea759141d965b42a8800314968b8bb2430bc4b0b",
           "relevant": false,
           "snapshot": {},
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         }
       },
       "verified_url": "https://www.uscis.gov/sites/default/files/document/legal-docs/Delegation_to_USCIS_for_LE_Authorities_15006_1_1.pdf",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.uscis.gov/sites/default/files/document/policymanual-updates/20250606-SIJDeferredAction.pdf": {
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20251204-EmploymentAuthorizationValidity.pdf": {
       "copies": {
@@ -12473,12 +12326,12 @@
           "sha256": "2ba272f3652c6b1a01679a6dc50a2fbf4e76a44072c4944b58b24910cfbd8cb3",
           "relevant": false,
           "snapshot": {},
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         }
       },
       "verified_url": "https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20251204-EmploymentAuthorizationValidity.pdf",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.uscis.gov/i-9-central/form-i-9-related-news/update-on-temporary-protected-status-for-ukraine-release-sept-03-2026": {
       "copies": {
@@ -12510,12 +12363,12 @@
               "19, 2026: An EAD that has an expiration date of any date on or after April 20, 2026, and before Oct. 19, 2026; and The USCIS notice extending their EAD. When completing the"
             ]
           },
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         }
       },
       "verified_url": "https://www.uscis.gov/i-9-central/form-i-9-related-news/update-on-temporary-protected-status-for-ukraine-release-sept-03-2026",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.e-verify.gov/about-e-verify/whats-new/update-on-temporary-protected-status-for-ukraine-release-sept-03-2026": {
       "copies": {
@@ -12547,12 +12400,12 @@
               "19, 2026: An EAD that has an expiration date of any date on or after April 20, 2026, and before Oct. 19, 2026; and The USCIS notice extending their EAD. When completing the"
             ]
           },
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         }
       },
       "verified_url": "https://www.e-verify.gov/about-e-verify/whats-new/update-on-temporary-protected-status-for-ukraine-release-sept-03-2026",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.federalregister.gov/documents/2025/01/17/2025-00771/extension-of-the-designation-of-ukraine-for-temporary-protected-status": {
       "copies": {
@@ -12587,7 +12440,7 @@
               "the notation A12 or C19 under Category and a ``Card Expires'' date of April 19, 2025 or October 19, 2023. This notice explains how TPS beneficiaries and their employers may d"
             ]
           },
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         },
         "https://www.govinfo.gov/content/pkg/FR-2025-01-17/html/2025-00771.htm": {
@@ -12660,7 +12513,7 @@
         }
       },
       "verified_url": "https://www.federalregister.gov/documents/full_text/text/2025/01/17/2025-00771.txt",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.federalregister.gov/public-inspection/2023-17875/extension-and-redesignation-of-ukraine-for-temporary-protected-status": {
       "copies": {
@@ -12695,7 +12548,7 @@
               "e notation A-12 or C-19 under Category and a ``Card Expires'' date of October 19, 2023. This notice explains how TPS beneficiaries and their employers may determine which EADs"
             ]
           },
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         },
         "https://www.govinfo.gov/content/pkg/FR-2023-08-21/html/2023-17875.htm": {
@@ -12768,7 +12621,7 @@
         }
       },
       "verified_url": "https://www.federalregister.gov/documents/full_text/text/2023/08/21/2023-17875.txt",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.uscis.gov/i-9-central/form-i-9-related-news/update-on-temporary-protected-status-for-ukraine-release-aug-14-2026": {
       "copies": {
@@ -12800,12 +12653,12 @@
               "t. 19, 2026: An EAD that has an expiration date of April 19, 2025, or Oct. 19, 2023; and The USCIS notice extending their EAD. When completing the “Expiration Date (if any)”"
             ]
           },
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         }
       },
       "verified_url": "https://www.uscis.gov/i-9-central/form-i-9-related-news/policy-related-news-archive/update-on-temporary-protected-status-for-ukraine-release-aug-14-2026",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.federalregister.gov/documents/2026/10/14/2026-20955/removal-of-automatic-extensions-for-certain-employment-authorization-documents": {
       "copies": {
@@ -12837,7 +12690,7 @@
               "of status application. The alien applies for a renewal of the EAD on February 4, 2026, which is after the October 30, 2025, effective date of the IFR. The alien will maintain"
             ]
           },
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         },
         "https://www.govinfo.gov/content/pkg/FR-2026-10-14/html/2026-20955.htm": {
@@ -12904,7 +12757,7 @@
         }
       },
       "verified_url": "https://www.federalregister.gov/documents/full_text/text/2026/10/14/2026-20955.txt",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.govinfo.gov/content/pkg/USCOURTS-mad-1_26-cv-13038/pdf/USCOURTS-mad-1_26-cv-13038-0.pdf": {
       "copies": {
@@ -12922,12 +12775,12 @@
               "tiffs, many TPS holders will have their work authorizations expire on July 22, 2026, after which point they will be without legal authority to work in this country. With res"
             ]
           },
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         }
       },
       "verified_url": "https://www.govinfo.gov/content/pkg/USCOURTS-mad-1_26-cv-13038/pdf/USCOURTS-mad-1_26-cv-13038-0.pdf",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.govinfo.gov/content/pkg/USCOURTS-mad-1_26-cv-13038/pdf/USCOURTS-mad-1_26-cv-13038-1.pdf": {
       "copies": {
@@ -12950,15 +12803,15 @@
               "ypically issued for the -2 - Case 1:26-cv-13038-NMG Document 53 Filed 08/05/26 Page 3 of 16 duration of a country ' s TPS designation . Upon an extension of that design"
             ]
           },
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         }
       },
       "verified_url": "https://www.govinfo.gov/content/pkg/USCOURTS-mad-1_26-cv-13038/pdf/USCOURTS-mad-1_26-cv-13038-1.pdf",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://ecf.mad.uscourts.gov/cgi-bin/DktRpt.pl?309922=": {
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://www.federalregister.gov/documents/2026/12/17/2026-25758/termination-of-the-designation-of-sudan-for-temporary-protected-status": {
       "copies": {
@@ -12981,7 +12834,7 @@
               "n of Sudan Under the Temporary Protected Status Program, 67 FR 55877 (Aug. 30, 2002); Extension of the Designation of Sudan Under Temporary Protected Status Program, 68 FR 5"
             ]
           },
-          "read_at": "2026-12-21T00:50:24.494661-08:00",
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
           "category": "Официальные документы и сообщения"
         },
         "https://www.federalregister.gov/documents/full_text/xml/2026/12/17/2026-25758.xml": {
@@ -13008,10 +12861,23 @@
         }
       },
       "verified_url": "https://www.federalregister.gov/documents/full_text/text/2026/12/17/2026-25758.txt",
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     },
     "https://ecf.mad.uscourts.gov/cgi-bin/DktRpt.pl?310728=": {
-      "last_attempt": "2026-12-21T00:50:24.494661-08:00"
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
+    },
+    "https://public-inspection.federalregister.gov/2026-26100.pdf": {
+      "copies": {
+        "https://public-inspection.federalregister.gov/2026-26100.pdf": {
+          "sha256": "5f59b7a514188ffb28a955b0b86fe1026c8b6141eae245efcdaad81d5bb729b4",
+          "relevant": false,
+          "snapshot": {},
+          "read_at": "2026-12-21T06:49:09.217414-08:00",
+          "category": "Public Inspection — документы до публикации"
+        }
+      },
+      "verified_url": "https://public-inspection.federalregister.gov/2026-26100.pdf",
+      "last_attempt": "2026-12-21T06:49:09.217414-08:00"
     }
   }
 }
